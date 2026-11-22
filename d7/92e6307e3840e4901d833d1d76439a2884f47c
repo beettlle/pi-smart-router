@@ -1,0 +1,23 @@
+spine-tasks/SP-315-kimi-k3-mapper-tests/.DONE
+  s_4b6210e9aae418::t_033226cb55e5fe 1
+spine-tasks/SP-315-kimi-k3-mapper-tests/STATUS.md
+  s_4b6210e9aae418::t_b0af4963ac69e5 3-4,14,16-18,23,25,30-37,39-40
+tests/unit/pi-model-mapper.test.ts
+  s_4b6210e9aae418::t_a5f5dbc9f49445 2,601-634,636,642-643,655-680
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d792e6307e3840e4901d833d1d76439a2884f47c",
+  "prompts": {},
+  "sessions": {
+    "s_4b6210e9aae418": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f487dc15-4c8f-4120-bd3e-22bb54f231d9",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
