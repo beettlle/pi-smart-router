@@ -1,0 +1,39 @@
+README.md
+  s_4b6210e9aae418::t_3746910b8d443c 325
+config/benchmark-profiles.json
+  s_4b6210e9aae418::t_69dac9b8d43a84 19-20,26-27
+docs/capability-profile-coverage.md
+  s_4b6210e9aae418::t_d50206520a0375 96-98
+docs/routing-roadmap.md
+  s_4b6210e9aae418::t_6f142ffb438833 3,9-10
+scripts/ingest-benchmark-profiles.ts
+  s_4b6210e9aae418::t_73a3ac2795bdc0 246,263-266
+spine-tasks/SP-318-gemini4-carbon-hydrogen-coverage/.DONE
+  s_4b6210e9aae418::t_50ed6ca17dc6d8 1
+spine-tasks/SP-318-gemini4-carbon-hydrogen-coverage/STATUS.md
+  s_4b6210e9aae418::t_66a2063f590446 3-5,14,16,21,23-25,30,32-36
+spine-tasks/SP-319-new-model-fleet-operator-docs/.DONE
+  s_4b6210e9aae418::t_f466f6185511b3 1
+spine-tasks/SP-319-new-model-fleet-operator-docs/STATUS.md
+  s_4b6210e9aae418::t_0f866664626720 3-5,14,16,21,23,28,30
+tests/unit/ingest-benchmark-profiles.test.ts
+  s_4b6210e9aae418::t_ee3256e77258e5 352-355
+tests/unit/pi-model-mapper.test.ts
+  s_4b6210e9aae418::t_e87cdff6126ec7 224-225,337-347
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0908d4620cb0caec2e7f48ea5676dc6858f94c7c",
+  "prompts": {},
+  "sessions": {
+    "s_4b6210e9aae418": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f487dc15-4c8f-4120-bd3e-22bb54f231d9",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
