@@ -1,0 +1,59 @@
+spine-tasks/CONTEXT.md
+  s_4b6210e9aae418::t_8712824689b406 3,5,8,1037-1058
+spine-tasks/SP-320-parse-status-prefix-provider-errors/PROMPT.md
+  s_4b6210e9aae418::t_cae52bf8d0ee56 1-92
+spine-tasks/SP-320-parse-status-prefix-provider-errors/STATUS.md
+  s_4b6210e9aae418::t_96e3b0e1cf6cad 1-58
+spine-tasks/SP-321-never-record-failed-delegation-as-success/PROMPT.md
+  s_4b6210e9aae418::t_d9d13660abe5f9 1-92
+spine-tasks/SP-321-never-record-failed-delegation-as-success/STATUS.md
+  s_4b6210e9aae418::t_327b4301eb6f9b 1-58
+spine-tasks/SP-322-model-repeated-failure-failover/PROMPT.md
+  s_4b6210e9aae418::t_b4b9dc9857957f 1-99
+spine-tasks/SP-322-model-repeated-failure-failover/STATUS.md
+  s_4b6210e9aae418::t_34a8e075fc3191 1-64
+spine-tasks/SP-323-session-depth-flash-capability-floor/PROMPT.md
+  s_4b6210e9aae418::t_7804de27487cfb 1-94
+spine-tasks/SP-323-session-depth-flash-capability-floor/STATUS.md
+  s_4b6210e9aae418::t_b182a239e15adf 1-59
+spine-tasks/SP-324-tool-result-recheck-after-provider-handoff/PROMPT.md
+  s_4b6210e9aae418::t_618b5214b99984 1-89
+spine-tasks/SP-324-tool-result-recheck-after-provider-handoff/STATUS.md
+  s_4b6210e9aae418::t_5972377cf93823 1-59
+spine-tasks/SP-325-degenerate-output-failover/PROMPT.md
+  s_4b6210e9aae418::t_56ac95b7cade62 1-101
+spine-tasks/SP-325-degenerate-output-failover/STATUS.md
+  s_4b6210e9aae418::t_579c05326a48c4 1-58
+spine-tasks/SP-326-typed-judgment-tier-hints/PROMPT.md
+  s_4b6210e9aae418::t_f8594b0271b045 1-98
+spine-tasks/SP-326-typed-judgment-tier-hints/STATUS.md
+  s_4b6210e9aae418::t_4a850514e4dce8 1-58
+spine-tasks/SP-327-typed-judgment-local-zero-gates/PROMPT.md
+  s_4b6210e9aae418::t_63a5ce99f3ede2 1-91
+spine-tasks/SP-327-typed-judgment-local-zero-gates/STATUS.md
+  s_4b6210e9aae418::t_9eed3db48a0f8c 1-58
+spine-tasks/SP-328-typed-judgment-consumer-operator-docs/PROMPT.md
+  s_4b6210e9aae418::t_eedac7d1c48ca7 1-89
+spine-tasks/SP-328-typed-judgment-consumer-operator-docs/STATUS.md
+  s_4b6210e9aae418::t_14860211cfcd6b 1-58
+spine-tasks/_authoring/release-v1.5.0/manifest.md
+  s_4b6210e9aae418::t_79fb175f9d2cb4 1-167
+spine-tasks/dependencies.json
+  s_4b6210e9aae418::t_e949fd2f30b783 863-886
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8ca231fb8c28f8049b2ce275be23906226f482ab",
+  "prompts": {},
+  "sessions": {
+    "s_4b6210e9aae418": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f487dc15-4c8f-4120-bd3e-22bb54f231d9",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
