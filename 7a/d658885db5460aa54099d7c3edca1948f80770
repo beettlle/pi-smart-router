@@ -1,0 +1,25 @@
+spine-tasks/SP-322-model-repeated-failure-failover/PROMPT.md
+  s_4b6210e9aae418::t_5b3ec9d7702947 51-52,60,100-103
+spine-tasks/SP-324-tool-result-recheck-after-provider-handoff/PROMPT.md
+  s_4b6210e9aae418::t_f711d5cc3116f5 22,45-46,53-54,90-93
+spine-tasks/SP-325-degenerate-output-failover/PROMPT.md
+  s_4b6210e9aae418::t_da5741c564bb3c 57-58,66,102-105
+spine-tasks/SP-326-typed-judgment-tier-hints/PROMPT.md
+  s_4b6210e9aae418::t_bf017e1c5676e8 54-55,63,99-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ad658885db5460aa54099d7c3edca1948f80770",
+  "prompts": {},
+  "sessions": {
+    "s_4b6210e9aae418": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f487dc15-4c8f-4120-bd3e-22bb54f231d9",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
