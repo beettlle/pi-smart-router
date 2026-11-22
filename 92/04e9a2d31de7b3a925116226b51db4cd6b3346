@@ -1,0 +1,19 @@
+spine-tasks/SP-318-gemini4-carbon-hydrogen-coverage/PROMPT.md
+  s_4b6210e9aae418::t_d0aeedd903e29e 58,76-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9204e9a2d31de7b3a925116226b51db4cd6b3346",
+  "prompts": {},
+  "sessions": {
+    "s_4b6210e9aae418": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f487dc15-4c8f-4120-bd3e-22bb54f231d9",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
