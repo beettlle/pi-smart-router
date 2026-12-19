@@ -21,6 +21,18 @@ const PI_MODEL_SCOPE_PATH = join(
 const PI_MODEL_SCOPE_URL = pathToFileURL(PI_MODEL_SCOPE_PATH).href;
 const MODEL_RESOLVER_REL = 'dist/core/model-resolver.js';
 
+/**
+ * The shim as installed where pi cannot be imported, so it must look on disk.
+ * The test runner resolves the repo's own pi from any directory, so the copy
+ * imports a package that does not exist instead.
+ */
+function shimSourceWithoutPiPackage(): string {
+  const source = readFileSync(PI_MODEL_SCOPE_PATH, 'utf8');
+  const importPi = "import('@earendil-works/pi-coding-agent')";
+  expect(source).toContain(importPi);
+  return source.replace(importPi, "import('@earendil-works/not-installed')");
+}
+
 function writeModelResolverStub(pkgDir: string): void {
   mkdirSync(join(pkgDir, 'dist/core'), { recursive: true });
   writeFileSync(
@@ -50,7 +62,7 @@ function createConsumerFixture(): {
   writeModelResolverStub(agentPiCodingAgentDir);
   mkdirSync(extensionDir, { recursive: true });
   const modulePath = join(extensionDir, 'pi-model-scope.ts');
-  writeFileSync(modulePath, readFileSync(PI_MODEL_SCOPE_PATH, 'utf8'));
+  writeFileSync(modulePath, shimSourceWithoutPiPackage());
 
   return {
     homeDir,
@@ -156,10 +168,7 @@ describe('pi-model-scope', () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'sp140-missing-project-'));
     const isolatedExtDir = mkdtempSync(join(tmpdir(), 'sp140-isolated-ext-'));
     const isolatedModulePath = join(isolatedExtDir, 'pi-model-scope.ts');
-    writeFileSync(
-      isolatedModulePath,
-      readFileSync(PI_MODEL_SCOPE_PATH, 'utf8'),
-    );
+    writeFileSync(isolatedModulePath, shimSourceWithoutPiPackage());
 
     consumerFixture = {
       homeDir,
