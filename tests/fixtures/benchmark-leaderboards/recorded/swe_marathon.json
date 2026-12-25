@@ -1,7 +1,7 @@
 {
   "benchmark": "swe_marathon",
   "source_url": "https://www.kimi.ai/blog/kimi-k3-1-pro",
-  "scrape_date": "2026-11-16",
+  "scrape_date": "2026-12-25",
   "entries": [
     {
       "model_id": "k3.1-pro",
