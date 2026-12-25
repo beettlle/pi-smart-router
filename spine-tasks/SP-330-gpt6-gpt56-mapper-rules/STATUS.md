@@ -1,7 +1,7 @@
 # SP-330: GPT-6 / GPT-5.6 / gpt-*-nano mapper rules — Status
 
 **Current Step:** 3
-**Status:** In Progress
+**Status:** Complete
 **Last Updated:** 2026-12-25
 **Review Level:** 1
 **Review Counter:** 0
@@ -34,19 +34,20 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run Contract testCommand
+- [x] Run Contract testCommand
 
 ---
 
 ## Discoveries
 
 - GitNexus impact for `mapPiModelToProfile` and `MODEL_PATTERN_RULES` is UNKNOWN (0 graph callers); text search found direct mapper callers in the mapper, capability-scale, integration, smart-router-extension, and price-broker tests. Baseline probe confirmed GPT-6 ids use UNKNOWN_DEFAULTS and `gpt-5.6-luna` incorrectly uses FRONTIER_DEFAULTS.
+- Contract lint/typecheck/targeted tests passed (125 tests). `npm run coverage:check` passed all 2,726 tests; `pi-model-mapper.ts` line coverage is 96.75%.
 
 ---
 
 ## Completion Criteria
 
-- [ ] #202 closed by generation-aware mapper rules + tests
-- [ ] Contract green
+- [x] #202 closed by generation-aware mapper rules + tests
+- [x] Contract green
