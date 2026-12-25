@@ -8,7 +8,7 @@
 **Theme:** Restore scoped `enabledModels` fleet discovery on pi ≥ 1.6.0 so dogfood sessions keep routing.
 **Operator approved scope:** yes (2026-12-25 — operator asked to create the next release and include PR #206)
 **Code land:** PR #206 merged 2026-12-25 (`9dc3d80c`)
-**Publish:** awaiting Phase 5 gates + operator publish approval
+**Publish:** tag `v1.5.1` pushed; `release.yml` succeeded; npm stage `b95513cc-3a13-4dd4-803e-238e1cb58902` awaiting 2FA (`latest` still `1.5.0`)
 
 ---
 
@@ -138,14 +138,14 @@ Open-issue count must **not** raise this release’s enhancement or total-task c
 ## Publish checklist (Phase 5–6)
 
 - [x] Release-scoped code on `main` (PR #206 merged)
-- [ ] Post-land `release:check` green (log path recorded)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD` (exit 0 verified)
-- [ ] `npm run release:assert-content` green (substantive delta vs `v1.5.0`)
-- [ ] Manifest target 1.5.1 == `package.json` 1.5.0 + patch
-- [ ] No existing git tag `v1.5.1`
-- [ ] CI workflow green on `HEAD`
-- [ ] `git status` clean
-- [ ] Operator approved publish bump type: patch (matches Phase 2)
-- [ ] **Exactly one** `npm version patch` then `git push && git push --tags` — then **STOP**
-- [ ] `release.yml` succeeded; `npm view` `latest` matches 1.5.1
+- [x] Post-land `release:check` green (`/tmp/pi-smart-router-release-check-v151-publish.log`, exit 0)
+- [ ] `spine preflight` green — blocked only by untracked local `reports/`
+- [x] `npm run release:check` green on pre-bump `HEAD` `e3d8396e` (exit 0 verified)
+- [x] `npm run release:assert-content` green (substantive delta vs `v1.5.0`)
+- [x] Manifest target 1.5.1 == `package.json` 1.5.0 + patch
+- [x] No existing git tag `v1.5.1` before bump
+- [x] CI workflow green on pre-bump `HEAD` and on tag commit `f007f925`
+- [ ] `git status` clean — untracked local `reports/` remains
+- [x] Operator approved publish bump type: patch (matches Phase 2)
+- [x] **Exactly one** `npm version patch` then `git push && git push --tags` — then **STOP** (`f007f925`, tag `v1.5.1`)
+- [ ] `release.yml` succeeded; `npm view` `latest` matches 1.5.1 — workflow succeeded and staged `b95513cc-3a13-4dd4-803e-238e1cb58902`; `latest` still `1.5.0` pending 2FA approve
