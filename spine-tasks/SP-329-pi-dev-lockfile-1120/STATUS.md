@@ -1,6 +1,6 @@
 # SP-329: bump dev pi packages lockfile to 1.12.0 — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 1
@@ -18,15 +18,15 @@
 ---
 
 ### Step 1: Implementation
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Bump both devDependencies / lockfile to 1.12.0 and npm install
-- [ ] Fix typecheck/test drift if any
+- [x] Bump both devDependencies / lockfile to 1.12.0 and npm install
+- [x] Fix typecheck/test drift if any
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Run Contract testCommand
 - [ ] Record pi.minPiVersion decision
@@ -35,11 +35,12 @@
 
 ## Discoveries
 
-- (none yet)
+- npm registry confirmed both `@earendil-works/pi-ai` and `@earendil-works/pi-coding-agent` latest stable at 1.12.0.
+- `npm run typecheck` passed after the bump; no type-drift source or test fixes were required.
 
 ---
 
 ## Completion Criteria
 
-- [ ] Dev pi packages resolve to 1.12.0
+- [x] Dev pi packages resolve to 1.12.0
 - [ ] Contract green; minPiVersion decision recorded
