@@ -1,7 +1,7 @@
 # SP-329: bump dev pi packages lockfile to 1.12.0 — Status
 
-**Current Step:** 0
-**Status:** Not Started
+**Current Step:** 1
+**Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,14 +11,14 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm npm latest for pi-ai and pi-coding-agent is 1.12.0
+- [x] Confirm npm latest for pi-ai and pi-coding-agent is 1.12.0
 
 ---
 
 ### Step 1: Implementation
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Bump both devDependencies / lockfile to 1.12.0 and npm install
 - [ ] Fix typecheck/test drift if any
