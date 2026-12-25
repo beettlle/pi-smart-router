@@ -24,7 +24,7 @@
 
 **Profile audit:** PASS
 
-**Hygiene (patch only):** none. Dev pi packages stay at lockfile 1.5.2; caret `^1.5.2` already admits 1.12.0 (in-range lag). A lockfile bump is not required to ship the compatibility fix, and PR #206 notes unrelated mapper-test drift on pi 1.10.0.
+**Hygiene (patch only):** live `release:check` rewrote scrape/catalog freeze dates from 2026-11-16 to 2026-12-25 with no score or row changes. Committed so the unskipped release gate can pass. Dev pi packages stay at lockfile 1.5.2; caret `^1.5.2` already admits 1.12.0 (in-range lag). A lockfile bump is not required to ship the compatibility fix, and PR #206 notes unrelated mapper-test drift on pi 1.10.0.
 
 ---
 
