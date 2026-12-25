@@ -1,11 +1,11 @@
 # pi-smart-router — Context
 
-**Last Updated:** 2026-11-19
+**Last Updated:** 2026-12-25
 **Status:** Active
 **Next Task ID:** SP-329
 **Feature:** `001-build-smart-router`
 **Task source:** `specs/001-build-smart-router/tasks.md`
-**Released:** **v1.5.0** on npm (`latest`, tag `v1.5.0`, 2026-11-21). Prior: **v1.4.0**.
+**Released:** **v1.5.0** on npm (`latest`, tag `v1.5.0`, 2026-11-21). Prior: **v1.4.0**. **v1.5.1** in progress (PR #206 / #205).
 
 ---
 
@@ -1055,6 +1055,18 @@
 **Scope ID:** `SP-320,SP-321,SP-322,SP-323,SP-324,SP-325,SP-326,SP-327,SP-328`
 
 **Authoring notes:** `spine-tasks/_authoring/release-v1.5.0/manifest.md`
+
+### Phase 66 — Release v1.5.1 enabledModels on newer pi (PR #206)
+
+| Task | Summary | Size | Deps | Maps |
+|------|---------|------|------|------|
+| — | Merge PR #206: `resolveModelScopeWithDiagnostics` + legacy fallback | S | — | Closes #205 |
+
+**Source:** **v1.5.1** (2026-12-25, patch profile). Theme: restore scoped `enabledModels` fleet discovery on pi ≥ 1.6.0.
+
+**Status:** PR #206 merged to `main` (`9dc3d80c`). Awaiting `release:check`, CI on `HEAD`, and publish approval.
+
+**Authoring notes:** `spine-tasks/_authoring/release-v1.5.1/manifest.md`
 
 ---
 
