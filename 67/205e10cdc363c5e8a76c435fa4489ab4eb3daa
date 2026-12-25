@@ -1,0 +1,14 @@
+spine-tasks/SP-329-pi-dev-lockfile-1120/STATUS.md
+  h_2a17159c706ba1 4,29,31-32,42-43,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "67205e10cdc363c5e8a76c435fa4489ab4eb3daa",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
