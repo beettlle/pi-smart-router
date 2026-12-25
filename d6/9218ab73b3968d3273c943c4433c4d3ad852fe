@@ -1,0 +1,23 @@
+spine-tasks/_authoring/release-v1.5.1/manifest.md
+  s_62b58129f054ce::t_c8a3d39ef207b8 131
+  s_62b58129f054ce::t_d8fdd4ecea946d 1-130,132-151
+spine-tasks/CONTEXT.md
+  s_62b58129f054ce::t_d68ff24568a37d 3,8
+  s_62b58129f054ce::t_338e40db3c6e7a 1059-1070
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d69218ab73b3968d3273c943c4433c4d3ad852fe",
+  "prompts": {},
+  "sessions": {
+    "s_62b58129f054ce": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-333fbca0-9acf-4ff9-a934-11acf482525f",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
