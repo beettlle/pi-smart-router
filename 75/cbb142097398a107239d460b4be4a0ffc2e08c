@@ -1,0 +1,16 @@
+spine-tasks/SP-329-pi-dev-lockfile-1120/STATUS.md
+  h_2a17159c706ba1 39-41
+tests/unit/pi-model-mapper.test.ts
+  h_2a17159c706ba1 654
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "75cbb142097398a107239d460b4be4a0ffc2e08c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
