@@ -5,7 +5,7 @@
 **Next Task ID:** SP-329
 **Feature:** `001-build-smart-router`
 **Task source:** `specs/001-build-smart-router/tasks.md`
-**Released:** **v1.5.0** on npm (`latest`, tag `v1.5.0`, 2026-11-21). Prior: **v1.4.0**. **v1.5.1** tagged; npm stage awaiting 2FA.
+**Released:** **v1.5.1** on npm (`latest`, tag `v1.5.1`, 2026-12-25). Prior: **v1.5.0**.
 
 ---
 
@@ -1064,7 +1064,7 @@
 
 **Source:** **v1.5.1** (2026-12-25, patch profile). Theme: restore scoped `enabledModels` fleet discovery on pi ≥ 1.6.0.
 
-**Status:** Tag `v1.5.1` @ `f007f925` pushed 2026-12-25. `release.yml` succeeded: https://github.com/beettlle/pi-smart-router/actions/runs/51850503382. npm staged `pi-smart-router@1.5.1` with id `b95513cc-3a13-4dd4-803e-238e1cb58902`; `latest` remains `1.5.0` until maintainer 2FA approve. GitHub release: https://github.com/beettlle/pi-smart-router/releases/tag/v1.5.1.
+**Status:** **v1.5.1** live on npm `latest` (2026-12-25). Stage `b95513cc-3a13-4dd4-803e-238e1cb58902` approved. Tag `v1.5.1` @ `f007f925`. Release https://github.com/beettlle/pi-smart-router/releases/tag/v1.5.1. Issue #205 closed.
 
 **Authoring notes:** `spine-tasks/_authoring/release-v1.5.1/manifest.md`
 

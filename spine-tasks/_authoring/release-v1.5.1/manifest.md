@@ -8,7 +8,7 @@
 **Theme:** Restore scoped `enabledModels` fleet discovery on pi ≥ 1.6.0 so dogfood sessions keep routing.
 **Operator approved scope:** yes (2026-12-25 — operator asked to create the next release and include PR #206)
 **Code land:** PR #206 merged 2026-12-25 (`9dc3d80c`)
-**Publish:** tag `v1.5.1` pushed; `release.yml` succeeded; npm stage `b95513cc-3a13-4dd4-803e-238e1cb58902` awaiting 2FA (`latest` still `1.5.0`)
+**Publish:** **done** — `pi-smart-router@1.5.1` on npm `latest` (stage approved 2026-12-25)
 
 ---
 
@@ -148,4 +148,4 @@ Open-issue count must **not** raise this release’s enhancement or total-task c
 - [ ] `git status` clean — untracked local `reports/` remains
 - [x] Operator approved publish bump type: patch (matches Phase 2)
 - [x] **Exactly one** `npm version patch` then `git push && git push --tags` — then **STOP** (`f007f925`, tag `v1.5.1`)
-- [ ] `release.yml` succeeded; `npm view` `latest` matches 1.5.1 — workflow succeeded and staged `b95513cc-3a13-4dd4-803e-238e1cb58902`; `latest` still `1.5.0` pending 2FA approve
+- [x] `release.yml` succeeded; `npm view` `latest` matches 1.5.1 (stage `b95513cc-3a13-4dd4-803e-238e1cb58902` approved 2026-12-25)
