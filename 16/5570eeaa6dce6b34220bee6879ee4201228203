@@ -1,0 +1,63 @@
+spine-tasks/SP-336-models-yaml-example-refresh/STATUS.md
+  s_36b9c9fe3b7abf::t_04639f428f6e46 1-43
+spine-tasks/SP-329-pi-dev-lockfile-1120/STATUS.md
+  s_36b9c9fe3b7abf::t_ac0ca0d668f150 1-45
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/PROMPT.md
+  s_36b9c9fe3b7abf::t_19c48e3df0d0fd 1-105
+spine-tasks/SP-332-gemini4-gemma-mapper/PROMPT.md
+  s_36b9c9fe3b7abf::t_5a2c296beb53d3 1-95
+spine-tasks/dependencies.json
+  s_36b9c9fe3b7abf::t_78957f07a12a74 887-911
+spine-tasks/SP-329-pi-dev-lockfile-1120/PROMPT.md
+  s_36b9c9fe3b7abf::t_aea0bb81fa4cbb 1-87
+spine-tasks/SP-336-models-yaml-example-refresh/PROMPT.md
+  s_36b9c9fe3b7abf::t_b3df1b1920c323 1-83
+spine-tasks/SP-331-mai-code-2-mapper-rules/STATUS.md
+  s_36b9c9fe3b7abf::t_ddca0eec661b57 1-44
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  s_36b9c9fe3b7abf::t_e464201b9ab2ba 1-52
+spine-tasks/SP-331-mai-code-2-mapper-rules/PROMPT.md
+  s_36b9c9fe3b7abf::t_5f25fded4b8fab 1-96
+spine-tasks/SP-332-gemini4-gemma-mapper/STATUS.md
+  s_36b9c9fe3b7abf::t_2df8b93a3c81e2 1-45
+spine-tasks/SP-335-new-model-fleet-operator-docs/STATUS.md
+  s_36b9c9fe3b7abf::t_e5154a0ce84a5f 1-44
+spine-tasks/SP-333-terminal-bench-4-aliases/PROMPT.md
+  s_36b9c9fe3b7abf::t_c8670de55d1cd0 1-100
+spine-tasks/_authoring/release-v1.6.0/manifest.md
+  s_36b9c9fe3b7abf::t_178f5da6ee516c 23
+  s_36b9c9fe3b7abf::t_d1126a9957f284 9
+  s_36b9c9fe3b7abf::t_22ce0f9b5e54df 1-8,10-22,24-62,65-142,159-160,162-220,223-245
+  s_36b9c9fe3b7abf::t_bfdbc72a739c7c 63
+  s_36b9c9fe3b7abf::t_298498bfff0905 64
+  s_36b9c9fe3b7abf::t_7a144481d8e590 143-158,161
+  s_36b9c9fe3b7abf::t_7008c9ec4039b6 221-222
+spine-tasks/SP-330-gpt6-gpt56-mapper-rules/PROMPT.md
+  s_36b9c9fe3b7abf::t_cca844b1477e5c 1-105
+spine-tasks/CONTEXT.md
+  s_36b9c9fe3b7abf::t_6050ed4d7e5793 5
+  s_36b9c9fe3b7abf::t_a344a30df6c0c4 3
+  s_36b9c9fe3b7abf::t_6d8424cc617793 1071-1091
+spine-tasks/SP-330-gpt6-gpt56-mapper-rules/STATUS.md
+  s_36b9c9fe3b7abf::t_cd76212d7079ad 1-52
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/STATUS.md
+  s_36b9c9fe3b7abf::t_b47ce4f31c9557 1-53
+spine-tasks/SP-335-new-model-fleet-operator-docs/PROMPT.md
+  s_36b9c9fe3b7abf::t_cdc7c3a827b17f 1-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "165570eeaa6dce6b34220bee6879ee4201228203",
+  "prompts": {},
+  "sessions": {
+    "s_36b9c9fe3b7abf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-8b0753d6-9922-4398-b1e7-4e170befac85",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
