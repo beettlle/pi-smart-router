@@ -1,0 +1,18 @@
+spine-tasks/SP-330-gpt6-gpt56-mapper-rules/STATUS.md
+  h_2a17159c706ba1 3,30,32,37
+tests/unit/pi-model-mapper-coverage.test.ts
+  h_2a17159c706ba1 46-54
+tests/unit/pi-model-mapper.test.ts
+  h_2a17159c706ba1 156-173,175,177,179-220,223-234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "946a618088f6b589cf417ee187300e713d8fd3a9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
