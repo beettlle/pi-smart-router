@@ -143,11 +143,33 @@ export function findPiCodingAgentDir(): string {
   );
 }
 
+/** pi's resolver under either name: newer versions dropped `resolveModelScope`. */
+interface ModelScopeExports {
+  resolveModelScopeWithDiagnostics?: (
+    patterns: string[],
+    modelRegistry: ModelRegistry,
+  ) => Promise<{ scopedModels: ScopedModel[] }>;
+  resolveModelScope?: ResolveModelScopeFn;
+}
+
+/**
+ * The diagnostics (a pattern that matches nothing, or several providers) are
+ * left out: pi reports them itself for the same `enabledModels` patterns.
+ */
+function pickResolver(exports: ModelScopeExports): ResolveModelScopeFn | undefined {
+  const { resolveModelScopeWithDiagnostics: withDiagnostics, resolveModelScope: legacy } = exports;
+  if (typeof withDiagnostics === 'function') {
+    return async (patterns, modelRegistry) =>
+      (await withDiagnostics(patterns, modelRegistry)).scopedModels;
+  }
+  return typeof legacy === 'function' ? legacy : undefined;
+}
+
 async function loadResolveModelScopeFn(): Promise<ResolveModelScopeFn> {
   try {
-    const pkg = await import('@earendil-works/pi-coding-agent');
-    const publicResolve = (pkg as { resolveModelScope?: ResolveModelScopeFn }).resolveModelScope;
-    if (typeof publicResolve === 'function') {
+    const pkg: unknown = await import('@earendil-works/pi-coding-agent');
+    const publicResolve = pickResolver(pkg as ModelScopeExports);
+    if (publicResolve) {
       return publicResolve;
     }
   } catch {
@@ -155,10 +177,14 @@ async function loadResolveModelScopeFn(): Promise<ResolveModelScopeFn> {
   }
 
   const piPkgDir = findPiCodingAgentDir();
-  const modelResolver = await import(
-    pathToFileURL(join(piPkgDir, MODEL_RESOLVER_REL)).href
+  const resolverPath = join(piPkgDir, MODEL_RESOLVER_REL);
+  const resolve = pickResolver(
+    (await import(pathToFileURL(resolverPath).href)) as ModelScopeExports,
   );
-  return modelResolver.resolveModelScope as ResolveModelScopeFn;
+  if (!resolve) {
+    throw new Error(`No model scope resolver in ${resolverPath}: this pi version is not supported.`);
+  }
+  return resolve;
 }
 
 let resolveModelScopeFnPromise: Promise<ResolveModelScopeFn> | undefined;
@@ -168,7 +194,7 @@ function getResolveModelScopeFn(): Promise<ResolveModelScopeFn> {
   return resolveModelScopeFnPromise;
 }
 
-/** Delegate to pi's resolveModelScope (not yet on the public package export surface). */
+/** Resolve `enabledModels` patterns with pi's own resolver. */
 export function resolveModelScope(
   patterns: string[],
   modelRegistry: ModelRegistry,
