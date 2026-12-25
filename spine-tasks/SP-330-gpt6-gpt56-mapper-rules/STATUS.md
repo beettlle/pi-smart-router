@@ -1,7 +1,7 @@
 # SP-330: GPT-6 / GPT-5.6 / gpt-*-nano mapper rules — Status
 
-**Current Step:** 0
-**Status:** Not Started
+**Current Step:** 2
+**Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,23 +11,23 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact + text-search corroboration
-- [ ] Confirm current GPT-6 UNKNOWN_DEFAULTS and gpt-5.6-luna frontier mis-tier
+- [x] GitNexus impact + text-search corroboration
+- [x] Confirm current GPT-6 UNKNOWN_DEFAULTS and gpt-5.6-luna frontier mis-tier
 
 ---
 
 ### Step 1: Pattern rules
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GPT-6 generation rules and GPT-5.6 suffix rules in first-match order
-- [ ] gpt-*-nano economical rule
+- [x] GPT-6 generation rules and GPT-5.6 suffix rules in first-match order
+- [x] gpt-*-nano economical rule
 
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Tier, prefix, Bedrock, and negative cases
 
@@ -42,7 +42,7 @@
 
 ## Discoveries
 
-- (none yet)
+- GitNexus impact for `mapPiModelToProfile` and `MODEL_PATTERN_RULES` is UNKNOWN (0 graph callers); text search found direct mapper callers in the mapper, capability-scale, integration, smart-router-extension, and price-broker tests. Baseline probe confirmed GPT-6 ids use UNKNOWN_DEFAULTS and `gpt-5.6-luna` incorrectly uses FRONTIER_DEFAULTS.
 
 ---
 

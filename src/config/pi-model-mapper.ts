@@ -438,8 +438,35 @@ const MODEL_PATTERN_RULES: readonly ModelPatternRule[] = [
   // (or a provider/ prefix) so unrelated ids merely containing 'claude'
   // (e.g. openai-claude-bridge) do not inherit frontier defaults.
   { pattern: /(?:^|\/)claude/i, defaults: FRONTIER_DEFAULTS },
+  // SP-330 / #202: small OpenAI variants must precede generation-wide frontier
+  // defaults. The nano branch also covers dotted ids such as gpt-5.4-nano.
+  {
+    pattern: /gpt[-_.]?5[-_.]?mini|gpt[-_.]?mini|gpt[-_.]?[\w.]*[-_.]nano(?:$|[-_.])/i,
+    defaults: ECONOMICAL_DEFAULTS,
+  },
+  // GPT-5.6 changed suffix semantics: Sol is flagship, while Terra/Luna are
+  // smaller tiers. Keep these ahead of the generic GPT-5.5+ frontier rule.
+  {
+    pattern: /gpt[-_.]?5\.6[-_.]?(?:terra|luna)(?:$|[-_.])/i,
+    defaults: ECONOMICAL_DEFAULTS,
+  },
+  {
+    pattern: /gpt[-_.]?5\.6[-_.]?sol(?:$|[-_.])/i,
+    defaults: FRONTIER_DEFAULTS,
+  },
+  // GPT-6+ Terra/Luna are economical; Astra, Sol (OpenAI's recommended
+  // default), unsuffixed ids, and unknown suffixes are frontier. Matching only
+  // the base suffix lets cyber/healthcare variants inherit the base tier.
+  {
+    pattern: /gpt[-_.]?(?:[6-9]|\d{2,})(?:\.\d+)?[-_.]?(?:terra|luna)(?:$|[-_.])/i,
+    defaults: ECONOMICAL_DEFAULTS,
+  },
+  {
+    pattern: /gpt[-_.]?(?:[6-9]|\d{2,})(?:\.\d+)?(?:$|[-_.])/i,
+    defaults: FRONTIER_DEFAULTS,
+  },
   { pattern: /gpt[-_.]?5\.(?:[5-9]|\d{2,})|gpt-5-[5-9]/i, defaults: FRONTIER_DEFAULTS },
-  { pattern: /gpt[-_.]?5\.1|gpt[-_.]?5[-_.]?mini|gpt[-_.]?mini/i, defaults: ECONOMICAL_DEFAULTS },
+  { pattern: /gpt[-_.]?5\.1/i, defaults: ECONOMICAL_DEFAULTS },
   { pattern: /gemini[-_.]?2\.5[-_.]?pro|gemini-2-5-pro/i, defaults: FRONTIER_DEFAULTS },
   { pattern: /gemini[-_.]?3.*pro/i, defaults: FRONTIER_DEFAULTS },
   { pattern: /gemini.*pro/i, defaults: FRONTIER_DEFAULTS },
