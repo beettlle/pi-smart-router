@@ -1,0 +1,29 @@
+tests/fixtures/benchmark-leaderboards/recorded/terminal_bench.json
+  s_62b58129f054ce::t_da7db88181eace 4
+tests/fixtures/benchmark-leaderboards/recorded/swebench_verified.json
+  s_62b58129f054ce::t_da7db88181eace 4
+tests/fixtures/benchmark-leaderboards/recorded/livecodebench.json
+  s_62b58129f054ce::t_da7db88181eace 4
+config/benchmark-profiles.json
+  s_62b58129f054ce::t_da7db88181eace 11-12
+tests/fixtures/benchmark-leaderboards/recorded/bfcl.json
+  s_62b58129f054ce::t_da7db88181eace 4
+tests/fixtures/benchmark-leaderboards/recorded/swe_marathon.json
+  s_62b58129f054ce::t_da7db88181eace 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8b695272ff5d8c8c8851b02762434a03fc67ccc3",
+  "prompts": {},
+  "sessions": {
+    "s_62b58129f054ce": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-333fbca0-9acf-4ff9-a934-11acf482525f",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
