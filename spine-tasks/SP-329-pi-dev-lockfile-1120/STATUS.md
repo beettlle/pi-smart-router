@@ -36,7 +36,9 @@
 ## Discoveries
 
 - npm registry confirmed both `@earendil-works/pi-ai` and `@earendil-works/pi-coding-agent` latest stable at 1.12.0.
-- `npm run typecheck` passed after the bump; no type-drift source or test fixes were required.
+- `npm run typecheck` passed after the bump; no type-drift source fixes were required.
+- Initial Contract run failed four Kimi K3 mapper tests: pi 1.12.0 registry `maxTokens` values now match each model's context window instead of the prior 131072 output-token expectation. Updated the test to expect `model.maxTokens`; mapper remains unchanged.
+- `npx vitest run tests/unit/pi-model-mapper.test.ts`: 91/91 tests passed after the drift fix.
 
 ---
 

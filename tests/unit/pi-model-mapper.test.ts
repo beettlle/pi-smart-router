@@ -651,7 +651,7 @@ describe('mapPiModelToProfile', () => {
         expect(profile.pricing.fallback_cost_per_1m).toBe(fallbackCost);
         expect(profile.pi_registry_limits).toEqual({
           max_input_tokens: maxInputTokens,
-          max_output_tokens: 131_072,
+          max_output_tokens: model.maxTokens,
         });
       },
     );
