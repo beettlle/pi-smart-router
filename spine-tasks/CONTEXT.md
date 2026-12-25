@@ -1,8 +1,8 @@
 # pi-smart-router — Context
 
-**Last Updated:** 2026-12-25
+**Last Updated:** 2026-12-25 (v1.6.0 packets SP-329–SP-336 authored)
 **Status:** Active
-**Next Task ID:** SP-329
+**Next Task ID:** SP-337
 **Feature:** `001-build-smart-router`
 **Task source:** `specs/001-build-smart-router/tasks.md`
 **Released:** **v1.5.1** on npm (`latest`, tag `v1.5.1`, 2026-12-25). Prior: **v1.5.0**.
@@ -1067,6 +1067,27 @@
 **Status:** **v1.5.1** live on npm `latest` (2026-12-25). Stage `b95513cc-3a13-4dd4-803e-238e1cb58902` approved. Tag `v1.5.1` @ `f007f925`. Release https://github.com/beettlle/pi-smart-router/releases/tag/v1.5.1. Issue #205 closed.
 
 **Authoring notes:** `spine-tasks/_authoring/release-v1.5.1/manifest.md`
+
+### Phase 67 — Release v1.6.0 Nov–Dec 2026 new-model coverage (SP-329–SP-336)
+
+| Task | Summary | Size | Deps | Maps |
+|------|---------|------|------|------|
+| SP-329 | lockfile bump pi-ai + pi-coding-agent to 1.12.0 | S | — | Partial #201 |
+| SP-330 | GPT-6 / GPT-5.6 / gpt-*-nano mapper rules | M | — | Closes #202 |
+| SP-331 | Copilot MAI Code 2 mapper rules | S | SP-330 | Closes #204 |
+| SP-332 | Gemini 4 tests + cloud Gemma ids; Hydrogen stays frontier | S | SP-330 | Closes #203 |
+| SP-333 | `terminal_bench_4` key + aliases + ungrounded ids | M | SP-329 | Partial #201 |
+| SP-334 | Nov–Dec 2026 benchmark rows + regenerate artifact | M | SP-330, SP-332, SP-333 | Closes #201 |
+| SP-335 | operator docs for newly covered fleet | S | SP-330, SP-331, SP-332, SP-334 | theme docs |
+| SP-336 | refresh `config/models.yaml.example` | S | SP-329 | Partial #201 |
+
+**Source:** **v1.6.0** (2026-12-25, minor profile). Theme: Nov–Dec 2026 new-model coverage. Scope approved 2026-12-25 (Hydrogen frontier; versioned `terminal_bench_4`).
+
+**Status:** Packets authored; batch not started.
+
+**Scope ID:** `SP-329,SP-330,SP-331,SP-332,SP-333,SP-334,SP-335,SP-336`
+
+**Authoring notes:** `spine-tasks/_authoring/release-v1.6.0/manifest.md`
 
 ---
 
