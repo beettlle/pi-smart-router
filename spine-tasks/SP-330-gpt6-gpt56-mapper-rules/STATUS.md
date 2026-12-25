@@ -1,6 +1,6 @@
 # SP-330: GPT-6 / GPT-5.6 / gpt-*-nano mapper rules — Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 1
@@ -27,14 +27,14 @@
 ---
 
 ### Step 2: Tests
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Tier, prefix, Bedrock, and negative cases
+- [x] Tier, prefix, Bedrock, and negative cases
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Run Contract testCommand
 

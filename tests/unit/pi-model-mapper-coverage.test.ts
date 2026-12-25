@@ -43,6 +43,17 @@ export const INTENTIONAL_PATTERN_DEFAULT_IDS: readonly string[] = [
   'claude-3-7-haiku',
   'gpt-5-mini',
   'gpt-5.1-mini',
+  // SP-330 / #202: generation-aware GPT defaults intentionally have no
+  // invented benchmark rows; prefix and Bedrock shapes remain ungrounded too.
+  'gpt-5.4-nano',
+  'gpt-5.6-luna',
+  'gpt-5.6-terra',
+  'gpt-6-astra',
+  'gpt-6-sol',
+  'gpt-6-terra',
+  'gpt-6-luna',
+  'openai.gpt-6.2-sol',
+  'us.openai.gpt-6.2-terra',
   'gemini-2.5-pro',
   'gemini-2.5-flash-tts',
   'local-llama',
