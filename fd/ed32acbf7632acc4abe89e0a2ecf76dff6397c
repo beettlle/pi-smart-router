@@ -1,0 +1,18 @@
+spine-tasks/SP-332-gemini4-gemma-mapper/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-17,22,24-25,30,38-39
+src/config/pi-model-mapper.ts
+  h_2a17159c706ba1 481-483
+tests/unit/pi-model-mapper.test.ts
+  h_2a17159c706ba1 302-364
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fded32acbf7632acc4abe89e0a2ecf76dff6397c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
