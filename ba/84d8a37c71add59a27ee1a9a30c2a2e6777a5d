@@ -1,0 +1,61 @@
+config/benchmark-profiles.json
+  s_cc31a7601ec3c6::t_12b3e71393a11d 14-16,21,29,72-76,109
+config/models.yaml.example
+  s_cc31a7601ec3c6::t_ad4a81de08dbb5 10,26-27,29,41-42,44-45,47,49,59-78,80-81
+scripts/ingest-benchmark-profiles.ts
+  s_cc31a7601ec3c6::t_8d8a22b1c989c4 41-42,150-155,161,194,214-216,220,225-239,274,286,291-292,627,645,783-784,948,957
+scripts/lib/leaderboard-adapters/index.ts
+  s_cc31a7601ec3c6::t_d146011f76795c 31-32,43
+spine-tasks/SP-331-mai-code-2-mapper-rules/.reviews/0-20261226T043615.md
+  s_cc31a7601ec3c6::t_ef202e3b5f407a 1-8
+spine-tasks/SP-332-gemini4-gemma-mapper/.reviews/0-20261226T042918.md
+  s_cc31a7601ec3c6::t_6c6050d5392500 1-8
+spine-tasks/SP-332-gemini4-gemma-mapper/.reviews/final-20261226T043122.md
+  s_cc31a7601ec3c6::t_6d25f8d155204f 1-8
+spine-tasks/SP-332-gemini4-gemma-mapper/STATUS.md
+  s_cc31a7601ec3c6::t_6d162fb058acfc 3-5,14,16-17,22,24-25,30,32,38-41,47-48
+spine-tasks/SP-332-gemini4-gemma-mapper/worker-usage.json
+  s_cc31a7601ec3c6::t_a602e9c11a0864 1-9
+spine-tasks/SP-333-terminal-bench-4-aliases/.reviews/0-20261226T051505.md
+  s_cc31a7601ec3c6::t_026922050f7125 1-8
+spine-tasks/SP-333-terminal-bench-4-aliases/.reviews/3-20261226T051513.md
+  s_cc31a7601ec3c6::t_5fbf8a5ed4dc82 1-13
+spine-tasks/SP-333-terminal-bench-4-aliases/.reviews/3-20261226T052113.md
+  s_cc31a7601ec3c6::t_6261a5b8832afa 1-9
+spine-tasks/SP-333-terminal-bench-4-aliases/.reviews/final-20261226T060202.md
+  s_cc31a7601ec3c6::t_024fea9ac65d97 1-8
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  s_cc31a7601ec3c6::t_02c8bed2583870 7-8,33-34,41-44,50-68
+spine-tasks/SP-333-terminal-bench-4-aliases/worker-usage.json
+  s_cc31a7601ec3c6::t_693a9ec07e7ff7 5-8
+spine-tasks/SP-336-models-yaml-example-refresh/STATUS.md
+  s_cc31a7601ec3c6::t_dc9775ae04e933 3-5,14,16,21,23,28,30,36-37,43-44
+spine-tasks/SP-336-models-yaml-example-refresh/worker-usage.json
+  s_cc31a7601ec3c6::t_1473617050fae3 1-9
+src/config/pi-model-mapper.ts
+  s_cc31a7601ec3c6::t_4f8e59c973cfdf 481-483,489-490,492,496-500
+tests/fixtures/benchmark-leaderboards/terminal_bench_4.json
+  s_cc31a7601ec3c6::t_9858653776c8d1 4
+tests/unit/ingest-benchmark-profiles.test.ts
+  s_cc31a7601ec3c6::t_70a6466f6cd118 16,111,174,333-336,338-349,351-357,360-381,385-388,395-435,438,442-448,601,651,661,755,770,1072
+tests/unit/pi-model-mapper-coverage.test.ts
+  s_cc31a7601ec3c6::t_04b96c45fba262 45-46,166,180
+tests/unit/pi-model-mapper.test.ts
+  s_cc31a7601ec3c6::t_be7f9b5a299626 302-364,636,770,772,776-777,779,783-786,788-789,942-943,949,1146,1165,1177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ba84d8a37c71add59a27ee1a9a30c2a2e6777a5d",
+  "prompts": {},
+  "sessions": {
+    "s_cc31a7601ec3c6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-80dc848a-9785-4fb6-bb96-9673cdc7aede",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
