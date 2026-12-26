@@ -1,0 +1,19 @@
+config/benchmark-profiles.json
+  s_cc31a7601ec3c6::t_999c5c719239af 192-194,198-199,202-203,206-207,236-238,242-243,246-247,250-251,280-282,286-287,290-291,294-295,396-398,402-403
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "22f8cf97603df070930f4c816fd2963ab1339b35",
+  "prompts": {},
+  "sessions": {
+    "s_cc31a7601ec3c6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-80dc848a-9785-4fb6-bb96-9673cdc7aede",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
