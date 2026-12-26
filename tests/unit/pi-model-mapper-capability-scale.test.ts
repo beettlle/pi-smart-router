@@ -286,9 +286,19 @@ describe('checked-in artifact invariants (config/benchmark-profiles.json)', () =
     // Frontier family: ungrounded reference claude-fable-5-1 (pattern default)
     const fable = mapPiModelToProfile(makeInput({ provider: 'anthropic', id: 'claude-fable-5-1' }));
     expect(fable.capability_source).toBe('pattern_default');
-    const frontierGrounded = ['claude-opus-4-5', 'claude-sonnet-4-6', 'gemini-3-pro-preview'].map(
-      (id) => mapPiModelToProfile(makeInput({ provider: '', id })),
-    );
+    const frontierGrounded = [
+      'claude-opus-4-5',
+      'claude-sonnet-4-6',
+      'gemini-3-pro-preview',
+      'gpt-6.3-astra',
+      'gpt-6.2-sol',
+      'claude-fable-5-2',
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-4-hydrogen',
+    ].map((id) => mapPiModelToProfile(makeInput({ provider: '', id })));
     for (const profile of frontierGrounded) {
       expect(profile.capability_source).toBe('benchmark');
     }
@@ -304,13 +314,29 @@ describe('checked-in artifact invariants (config/benchmark-profiles.json)', () =
     // Economical family: ungrounded reference gpt-5.1 (pattern default)
     const gpt51 = mapPiModelToProfile(makeInput({ provider: 'openai', id: 'gpt-5.1' }));
     expect(gpt51.capability_source).toBe('pattern_default');
-    const economicalGrounded = ['claude-haiku-4-5', 'claude-3.5-haiku', 'gemini-2.5-flash'].map(
-      (id) => mapPiModelToProfile(makeInput({ provider: '', id })),
+    const economicalIds = [
+      'claude-haiku-4-5',
+      'claude-3.5-haiku',
+      'gemini-2.5-flash',
+      'gpt-6.1-terra',
+      'gpt-6-luna',
+    ];
+    const economicalGrounded = economicalIds.map((id) =>
+      mapPiModelToProfile(makeInput({ provider: '', id })),
     );
+    const artifact = readCheckedInArtifact();
     for (const dimension of dimensions) {
       const best = Math.max(...economicalGrounded.map((profile) => profile.capabilities[dimension]));
-      expect(best, `economical ${dimension} ties ungrounded default`).toBeCloseTo(
-        gpt51.capabilities[dimension],
+      const rawCohortMax = Math.max(
+        ...artifact.models
+          .filter((row) => economicalIds.includes(row.model_id))
+          .map((row) => row.capabilities[dimension]),
+      );
+      // Cohort best reaches the family default, except when its measured score
+      // is already higher (the transform is lift-only). GPT-6.1 Terra's 0.777
+      // LiveBench Coding score exercises that case above the 0.75 default.
+      expect(best, `economical ${dimension} ties default or keeps higher measured score`).toBeCloseTo(
+        Math.max(gpt51.capabilities[dimension], rawCohortMax),
         10,
       );
     }
@@ -383,7 +409,19 @@ describe('getBenchmarkFamilyCohortMax', () => {
     const artifact = readCheckedInArtifact();
 
     // Recompute the frontier cohort max independently from the artifact rows.
-    const frontierIds = ['claude-opus-4-5', 'claude-sonnet-4-6', 'gemini-3-pro-preview'];
+    const frontierIds = [
+      'claude-opus-4-5',
+      'claude-sonnet-4-6',
+      'gemini-3-pro-preview',
+      'gpt-6.3-astra',
+      'gpt-6.2-sol',
+      'claude-fable-5-2',
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-4-hydrogen',
+    ];
     const rows = artifact.models.filter((model) => frontierIds.includes(model.model_id));
     const expected = {
       reasoning: Math.max(...rows.map((row) => row.capabilities.reasoning)),

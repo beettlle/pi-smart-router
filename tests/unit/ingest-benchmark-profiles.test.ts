@@ -370,14 +370,16 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
 
   it('ships Copilot dotted Claude and OpenAI Codex aliases without retired gpt-5 aliases', () => {
     const expectedAliases: Readonly<Record<string, string>> = {
-      'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
-      'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+      'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
+      'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
       'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
       'openai-codex/gpt-5.3-codex': 'gpt-5.3-codex',
       'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
       'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
       'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
       'openai-codex/gpt-6-luna': 'gpt-6-luna',
+      'gpt-6-luna-healthcare': 'gpt-6-luna',
+      'openai-codex/gpt-6-luna-healthcare': 'gpt-6-luna',
     };
     const artifact = parseBenchmarkProfilesArtifact(
       JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
@@ -393,26 +395,15 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
       expect(artifact.aliases?.[retired], retired).toBeUndefined();
     }
 
-    // Lookup is direct (no alias-chain traversal). Only the explicit SP-334
-    // OpenAI Codex self-aliases may point at rows that do not exist yet.
-    const sp334SelfAliases = new Set([
-      'openai-codex/gpt-6.3-astra',
-      'openai-codex/gpt-6.2-sol',
-      'openai-codex/gpt-6.1-terra',
-      'openai-codex/gpt-6-luna',
-    ]);
+    // Lookup is direct (no alias-chain traversal); every target now has a row.
     for (const [alias, target] of Object.entries(artifact.aliases ?? {})) {
-      if (!sp334SelfAliases.has(alias)) {
-        expect(groundedIds.has(target), `${alias} -> ${target}`).toBe(true);
-      }
+      expect(groundedIds.has(target), `${alias} -> ${target}`).toBe(true);
     }
 
-    for (const id of ['claude-fable-5-2', 'github-copilot/claude-fable-5.2']) {
-      expect(DEFAULT_UNGROUNDED_FLEET_IDS, id).toContain(id);
-      expect(artifact.provenance.ungrounded_fleet_ids, id).toContain(id);
-      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[id], id).toBeUndefined();
-      expect(artifact.aliases?.[id], id).toBeUndefined();
-    }
+    expect(DEFAULT_FLEET_BENCHMARK_ALIASES['github-copilot/claude-fable-5.2']).toBe(
+      'claude-fable-5-2',
+    );
+    expect(artifact.aliases?.['github-copilot/claude-fable-5.2']).toBe('claude-fable-5-2');
   });
 
   it('keeps opaque fleet placeholders on an existing row, never a missing successor', () => {
@@ -454,14 +445,128 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
   });
 });
 
+describe('SP-334 Nov–Dec 2026 published flagship rows (#201)', () => {
+  const PUBLISHED_ROWS = {
+    'gpt-6.3-astra': { terminalBench4: 68.69, livebenchCoding: 88.6 },
+    'gpt-6.2-sol': { terminalBench4: 60.61, livebenchCoding: 77.8 },
+    'gpt-6.1-terra': { terminalBench4: 49.49, livebenchCoding: 77.7 },
+    'gpt-6-luna': { terminalBench4: 13.64, livebenchCoding: 58.1 },
+    'claude-fable-5-2': { terminalBench4: 65.15, livebenchCoding: 79.2 },
+    'claude-opus-5-5': { terminalBench4: 65.15, livebenchCoding: 79.3 },
+    'claude-sonnet-5-5': { terminalBench4: 64.14, livebenchCoding: 68.7 },
+    'gemini-4-carbon': { terminalBench4: 63.13, livebenchCoding: 83.3 },
+    'gemini-4-neon': { terminalBench4: 61.62, livebenchCoding: 79.0 },
+    'gemini-4-hydrogen': { terminalBench4: 54.04, livebenchCoding: 68.6 },
+    'glm-5.4': { terminalBench4: 41.92, livebenchCoding: 60.4 },
+  } as const;
+
+  it('ingests only published TB4 and date-frozen LiveBench Coding scores', () => {
+    const artifact = ingestBenchmarkProfilesFromDir(DEFAULT_BENCHMARK_FIXTURES_DIR, {
+      catalogFreezeDate: '2026-12-26',
+      scrapeDate: '2026-12-26',
+    });
+
+    expect(artifact.provenance.source_urls.livebench_coding).toBe(
+      'https://livebench.ai/data/20261216/table.csv',
+    );
+    expect(artifact.provenance.ingest_notes?.join(' ')).toMatch(/livebench_coding/);
+    for (const [modelId, scores] of Object.entries(PUBLISHED_ROWS)) {
+      const row = artifact.models.find((model) => model.model_id === modelId);
+      expect(row, modelId).toBeDefined();
+      expect(row!.benchmark_sources.terminal_bench_4?.raw_score, modelId).toBe(
+        scores.terminalBench4,
+      );
+      expect(row!.benchmark_sources.livebench_coding?.raw_score, modelId).toBe(
+        scores.livebenchCoding,
+      );
+      expect(row!.capabilities.reasoning, modelId).toBeCloseTo(scores.terminalBench4 / 100, 10);
+      expect(row!.capabilities.code_gen, modelId).toBeCloseTo(scores.livebenchCoding / 100, 10);
+      expect(row!.capabilities.tool_use, modelId).toBeCloseTo(scores.terminalBench4 / 100, 10);
+      // Do not mix benchmark versions or invent unavailable BFCL/LCB/SWE scores.
+      expect(row!.benchmark_sources.terminal_bench, modelId).toBeUndefined();
+      expect(row!.benchmark_sources.bfcl, modelId).toBeUndefined();
+      expect(row!.benchmark_sources.livecodebench, modelId).toBeUndefined();
+      expect(row!.benchmark_sources.swebench_verified, modelId).toBeUndefined();
+    }
+  });
+
+  it('grounds newly published fleet forms and keeps MAI Code 2 ungrounded', () => {
+    const artifact = ingestBenchmarkProfilesFromDir(DEFAULT_BENCHMARK_FIXTURES_DIR, {
+      catalogFreezeDate: '2026-12-26',
+      scrapeDate: '2026-12-26',
+    });
+    const ungrounded = new Set(artifact.provenance.ungrounded_fleet_ids);
+    const groundedIds = new Set(artifact.models.map((model) => model.model_id));
+
+    for (const id of [
+      'claude-fable-5-2',
+      'github-copilot/claude-fable-5.2',
+      'gemini-4-carbon',
+      'google/gemini-4-carbon',
+      'gemini-4-hydrogen',
+      'google/gemini-4-hydrogen',
+    ]) {
+      expect(ungrounded, id).not.toContain(id);
+    }
+    for (const id of [
+      'mai-code-2',
+      'mai-code-2-flash',
+      'github-copilot/mai-code-2',
+      'github-copilot/mai-code-2-flash',
+    ]) {
+      expect(ungrounded, id).toContain(id);
+      expect(artifact.aliases?.[id], id).toBeUndefined();
+    }
+    for (const [alias, target] of Object.entries(artifact.aliases ?? {})) {
+      expect(groundedIds.has(target), `${alias} -> ${target}`).toBe(true);
+    }
+  });
+
+  it('retargets stale preserved aliases and drops newly grounded ungrounded markers', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sp334-reingest-'));
+    const outputPath = join(dir, 'benchmark-profiles.json');
+    try {
+      const existing = aggregateBenchmarkProfiles(fullFixtureSet(), {
+        catalogFreezeDate: '2026-12-25',
+        aliases: {
+          'claude-opus-5-5': 'claude-opus-4-5',
+          'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+        },
+        ungroundedFleetIds: ['claude-fable-5-2', 'google/gemini-4-carbon'],
+      });
+      writeFileSync(outputPath, serializeBenchmarkProfilesArtifact(existing), 'utf8');
+
+      await runIngestCli([
+        '--output',
+        outputPath,
+        '--catalog-freeze-date',
+        '2026-12-26',
+        '--scrape-date',
+        '2026-12-26',
+      ]);
+      const refreshed = parseBenchmarkProfilesArtifact(
+        JSON.parse(readFileSync(outputPath, 'utf8')),
+      );
+      expect(refreshed.aliases?.['claude-opus-5-5']).toBe('claude-opus-5-5');
+      expect(refreshed.aliases?.['github-copilot/claude-sonnet-5.5']).toBe(
+        'claude-sonnet-5-5',
+      );
+      expect(refreshed.provenance.ungrounded_fleet_ids).not.toContain('claude-fable-5-2');
+      expect(refreshed.provenance.ungrounded_fleet_ids).not.toContain('google/gemini-4-carbon');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('SP-311 scoped fleet grounding (#193)', () => {
   /** Scoped ids grounded via same-family / same-row aliases. */
   const SCOPED_GROUNDED_ALIASES: Readonly<Record<string, string>> = {
-    'claude-opus-5-5': 'claude-opus-4-5',
-    'claude-sonnet-5-5': 'claude-sonnet-4-6',
+    'claude-opus-5-5': 'claude-opus-5-5',
+    'claude-sonnet-5-5': 'claude-sonnet-5-5',
     'claude-haiku-5-5': 'claude-haiku-4-5',
-    'anthropic/claude-opus-5-5': 'claude-opus-4-5',
-    'anthropic/claude-sonnet-5-5': 'claude-sonnet-4-6',
+    'anthropic/claude-opus-5-5': 'claude-opus-5-5',
+    'anthropic/claude-sonnet-5-5': 'claude-sonnet-5-5',
     'anthropic/claude-haiku-5-5': 'claude-haiku-4-5',
     'google/gemini-3-pro-preview': 'gemini-3-pro-preview',
   };
@@ -476,10 +581,6 @@ describe('SP-311 scoped fleet grounding (#193)', () => {
     'google/gemini-3.1-pro-preview-customtools',
     'gemini-4-argon',
     'google/gemini-4-argon',
-    'gemini-4-carbon',
-    'google/gemini-4-carbon',
-    'gemini-4-hydrogen',
-    'google/gemini-4-hydrogen',
     'gemini-flash-latest',
     'gemini-flash-lite-latest',
     'google/gemini-flash-latest',
@@ -513,11 +614,12 @@ describe('SP-311 scoped fleet grounding (#193)', () => {
       JSON.parse(readFileSync(artifactPath, 'utf8')),
     );
     const aliases = artifact.aliases ?? {};
+    const directRows = new Set(artifact.models.map((model) => model.model_id));
     const ungrounded = new Set(artifact.provenance.ungrounded_fleet_ids ?? []);
 
     const scopedIds = [...Object.keys(SCOPED_GROUNDED_ALIASES), ...SCOPED_UNGROUNDED_IDS];
     for (const id of scopedIds) {
-      const grounded = aliases[id] !== undefined;
+      const grounded = aliases[id] !== undefined || directRows.has(id);
       const listed = ungrounded.has(id);
       expect(grounded || listed, `${id} must be aliased or listed ungrounded`).toBe(true);
       expect(grounded && listed, `${id} cannot be both aliased and ungrounded`).toBe(false);
@@ -614,7 +716,7 @@ describe('SP-311 scoped fleet grounding (#193)', () => {
       );
       expect(artifact.aliases?.['my-fleet-id']).toBe('claude-opus-4-5');
       // New SP-311 seed aliases land when re-ingesting an older artifact.
-      expect(artifact.aliases?.['claude-opus-5-5']).toBe('claude-opus-4-5');
+      expect(artifact.aliases?.['claude-opus-5-5']).toBe('claude-opus-5-5');
       expect(artifact.aliases?.['claude-haiku-5-5']).toBe('claude-haiku-4-5');
       // Ungrounded defaults are unioned with any preserved list.
       expect(artifact.provenance.ungrounded_fleet_ids).toContain('gemini-4-argon');
@@ -882,12 +984,23 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
       expect(refreshed.models.some((model) => model.model_id === 'gpt-5.3-codex')).toBe(true);
       expect(refreshed.models.map((model) => model.model_id)).toEqual([
         'claude-3.5-haiku',
+        'claude-fable-5-2',
         'claude-haiku-4-5',
         'claude-opus-4-5',
+        'claude-opus-5-5',
         'claude-sonnet-4-6',
+        'claude-sonnet-5-5',
         'gemini-2.5-flash',
         'gemini-3-pro-preview',
+        'gemini-4-carbon',
+        'gemini-4-hydrogen',
+        'gemini-4-neon',
+        'glm-5.4',
         'gpt-5.3-codex',
+        'gpt-6-luna',
+        'gpt-6.1-terra',
+        'gpt-6.2-sol',
+        'gpt-6.3-astra',
         'k3.1-pro',
       ]);
     } finally {

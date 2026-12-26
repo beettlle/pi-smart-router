@@ -54,7 +54,7 @@ Mapper pattern rules belong to SP-330 / SP-331 / SP-332. `config/models.yaml.exa
 | Scope | Paths |
 |-------|-------|
 | Must change | `config/benchmark-profiles.json`, `scripts/ingest-benchmark-profiles.ts`, `tests/unit/ingest-benchmark-profiles.test.ts` |
-| May change | `tests/fixtures/benchmark-leaderboards/**`, `tests/unit/pi-model-mapper-capability-scale.test.ts` |
+| May change | `tests/fixtures/benchmark-leaderboards/**`, `tests/unit/pi-model-mapper-capability-scale.test.ts`, `tests/unit/pi-model-mapper.test.ts`, `tests/unit/pi-model-mapper-coverage.test.ts` |
 | Must NOT change | `src/config/pi-model-mapper.ts`, `package.json`, `config/models.yaml.example`, `src/domain/**`, `.review/**` |
 
 ## Contract
@@ -87,6 +87,7 @@ Mapper pattern rules belong to SP-330 / SP-331 / SP-332. `config/models.yaml.exa
 
 - [ ] Run Contract `testCommand`
 - [ ] Run `npm run routing:verify-calibration -- --skip-embed`
+- [ ] Update mapper tests so newly grounded ids expect `benchmark` capabilities instead of `pattern_default`
 
 ## Do NOT
 
@@ -99,6 +100,11 @@ Mapper pattern rules belong to SP-330 / SP-331 / SP-332. `config/models.yaml.exa
 
 - [ ] #201 closed by grounded rows + regenerated artifact
 - [ ] Contract green
+
+## Amendments
+
+- **2026-12-26 contract retry:** Adding published rows makes candidate ids resolve through `lookupBenchmarkRow`, so `capability_source` becomes `benchmark` and capabilities leave the pattern-family defaults. Contract `testCommand` already runs `tests/unit/pi-model-mapper.test.ts` and `tests/unit/pi-model-mapper-coverage.test.ts`. Those files were omitted from File Scope, which blocked a green contract after otherwise complete ingest work. Permit updates to those two mapper test files so grounded ids (including prefixed Gemini 4 / `openai-codex/` forms and healthcare Luna parity) assert grounded capabilities, and so intentional `pattern_default` lists drop ids that now have rows. Keep mapper **source** (`src/config/pi-model-mapper.ts`) forbidden. Keep tier assertions. Prefer existing `expectedBenchmarkCaps` / `toBeCloseTo` helpers over hardcoded pattern scores.
+- Ingest still skips models that lack a full reasoning / code_gen / tool_use vector. Official BFCL and LiveCodeBench currently publish no candidate rows, so a curated published coding board may fill `code_gen` when the score is cited. Do not invent BFCL or LiveCodeBench numbers.
 
 ## Git Commit Convention
 
