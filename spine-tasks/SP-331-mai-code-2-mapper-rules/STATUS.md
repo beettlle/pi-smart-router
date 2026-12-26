@@ -1,7 +1,7 @@
 # SP-331: Copilot MAI Code 2 mapper rules — Status
 
-**Current Step:** 0
-**Status:** Not Started
+**Current Step:** 1
+**Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm MAI ids currently UNKNOWN_DEFAULTS
-- [ ] Read SP-330 mapper rules
+- [x] Confirm MAI ids currently UNKNOWN_DEFAULTS
+- [x] Read SP-330 mapper rules
 
 ---
 
 ### Step 1: Implementation
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Flash-then-non-flash MAI rules and tests for the three ids
 
@@ -34,7 +34,8 @@
 
 ## Discoveries
 
-- (none yet)
+- Preflight: `mai-code-2`, `mai-code-2-flash`, and `mai-code-1.1-flash` all resolve to UNKNOWN_DEFAULTS (`0.6/0.65/0.6`).
+- GitNexus impact on `mapPiModelToProfile`: HIGH risk, 89 direct callers/tests, no affected execution flows reported; implementation stays additive and scoped to MAI rules/tests.
 
 ---
 
