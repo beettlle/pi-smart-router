@@ -1,7 +1,7 @@
 # SP-331: Copilot MAI Code 2 mapper rules — Status
 
 **Current Step:** 2
-**Status:** In Progress
+**Status:** Complete
 **Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
@@ -26,9 +26,9 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run Contract testCommand
+- [x] Run Contract testCommand
 
 ---
 
@@ -36,10 +36,11 @@
 
 - Preflight: all three MAI ids used UNKNOWN_DEFAULTS (0.6/0.65/0.6) with `pattern_default`.
 - GitNexus `mapPiModelToProfile` impact was UNKNOWN with zero resolved callers; text search corroborated test and extension callers. SP-330 GPT rules do not overlap `mai-*`.
+- Contract green: lint, typecheck, and both mapper test files passed (142 tests).
 
 ---
 
 ## Completion Criteria
 
-- [ ] #204 closed by MAI mapper rules + tests
-- [ ] Contract green
+- [x] #204 closed by MAI mapper rules + tests
+- [x] Contract green
