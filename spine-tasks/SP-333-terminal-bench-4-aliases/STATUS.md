@@ -1,7 +1,7 @@
 # SP-333: terminal_bench_4 key, aliases, ungrounded ids — Status
 
-**Current Step:** 0
-**Status:** Not Started
+**Current Step:** 1
+**Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm mixed-era terminal_bench scores
-- [ ] List retired gpt-5 aliases
+- [x] Confirm mixed-era terminal_bench scores
+- [x] List retired gpt-5 aliases
 
 ---
 
 ### Step 1: Versioned key
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Add terminal_bench_4 without rewriting terminal_bench rows
 
@@ -42,7 +42,9 @@
 
 ## Discoveries
 
-- (none yet)
+- Existing `terminal_bench` scores (for example GPT-5.3 Codex 74.2 and Claude Opus 4.5 72.5) predate the Terminal-Bench 4.0 evidence in #201; 4.x scores must use a separate key.
+- Retired-target aliases: `gpt-5.5`, `gpt-5.3`, `gpt-5`, `gpt-5-codex`, `github-copilot/gpt-5`, `github-copilot/gpt-5-codex`, and the opaque `default` / Cursor / Composer aliases targeting `gpt-5.3-codex`.
+- GitNexus impact for `BENCHMARK_IDS`, `DEFAULT_FLEET_BENCHMARK_ALIASES`, and `DEFAULT_UNGROUNDED_FLEET_IDS` is UNKNOWN (no resolved callers); text search confirms ingest, adapter, artifact, and mapper-test consumers.
 
 ---
 
