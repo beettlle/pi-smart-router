@@ -1,7 +1,7 @@
 # SP-336: refresh config/models.yaml.example current ids — Status
 
-**Current Step:** 0
-**Status:** Not Started
+**Current Step:** 1
+**Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,14 +11,14 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read current example catalog and lint tier check
+- [x] Read current example catalog and lint tier check
 
 ---
 
 ### Step 1: Refresh example ids
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Replace stale ids; keep one model per required tier
 
@@ -33,7 +33,7 @@
 
 ## Discoveries
 
-- (none yet)
+- pi 1.12.0 registry confirms `claude-haiku-5-5`, `claude-sonnet-5-5`, `gpt-6-sol`, `gpt-6.3-astra`, `gemini-4-carbon`, and `gemma-4-31b-it`; issue #201 requests this example-only refresh.
 
 ---
 
