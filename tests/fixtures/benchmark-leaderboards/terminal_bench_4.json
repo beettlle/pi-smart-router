@@ -3,6 +3,17 @@
   "source_url": "https://www.vals.ai/benchmarks/terminal-bench-4",
   "scrape_date": "2026-12-09",
   "entries": [
-    { "model_id": "k3.1-pro", "score": 63.64 }
+    { "model_id": "gpt-6.3-astra", "score": 68.69 },
+    { "model_id": "claude-fable-5-2", "score": 65.15 },
+    { "model_id": "claude-opus-5-5", "score": 65.15 },
+    { "model_id": "claude-sonnet-5-5", "score": 64.14 },
+    { "model_id": "k3.1-pro", "score": 63.64 },
+    { "model_id": "gemini-4-carbon", "score": 63.13 },
+    { "model_id": "gemini-4-neon", "score": 61.62 },
+    { "model_id": "gpt-6.2-sol", "score": 60.61 },
+    { "model_id": "gemini-4-hydrogen", "score": 54.04 },
+    { "model_id": "gpt-6.1-terra", "score": 49.49 },
+    { "model_id": "glm-5.4", "score": 41.92 },
+    { "model_id": "gpt-6-luna", "score": 13.64 }
   ]
 }

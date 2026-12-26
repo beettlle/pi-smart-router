@@ -1,0 +1,18 @@
+{
+  "benchmark": "livebench_coding",
+  "source_url": "https://livebench.ai/data/20261216/table.csv",
+  "scrape_date": "2026-12-16",
+  "entries": [
+    { "model_id": "claude-fable-5-2", "score": 79.2 },
+    { "model_id": "claude-opus-5-5", "score": 79.3 },
+    { "model_id": "claude-sonnet-5-5", "score": 68.7 },
+    { "model_id": "gemini-4-carbon", "score": 83.3 },
+    { "model_id": "gemini-4-hydrogen", "score": 68.6 },
+    { "model_id": "gemini-4-neon", "score": 79.0 },
+    { "model_id": "glm-5.4", "score": 60.4 },
+    { "model_id": "gpt-6-luna", "score": 58.1 },
+    { "model_id": "gpt-6.1-terra", "score": 77.7 },
+    { "model_id": "gpt-6.2-sol", "score": 77.8 },
+    { "model_id": "gpt-6.3-astra", "score": 88.6 }
+  ]
+}

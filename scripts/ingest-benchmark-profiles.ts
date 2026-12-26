@@ -47,6 +47,18 @@ export const BENCHMARK_IDS = [
 
 export type BenchmarkId = (typeof BENCHMARK_IDS)[number];
 
+/**
+ * Curated, version-frozen sources accepted in fixtures/artifacts without joining
+ * the live-adapter registry. SP-334 uses LiveBench Coding 2026-12-16 because
+ * official BFCL V4 and LiveCodeBench publish no rows for the Nov–Dec flagships.
+ */
+export const CURATED_BENCHMARK_IDS = ['livebench_coding'] as const;
+export const PROFILE_BENCHMARK_IDS = [
+  ...BENCHMARK_IDS,
+  ...CURATED_BENCHMARK_IDS,
+] as const;
+export type ProfileBenchmarkId = (typeof PROFILE_BENCHMARK_IDS)[number];
+
 /** Benchmarks whose rows may carry representative tool-call snippets (SP-135). */
 export const TOOL_USE_BENCHMARK_IDS = [
   'terminal_bench',
@@ -75,7 +87,7 @@ export const DEFAULT_BENCHMARK_PROFILES_PATH = resolve('config', 'benchmark-prof
  * Distinct from machine-readable live fetch endpoints on adapters (`liveFetchUrl`).
  * Artifact provenance and fixture `source_url` fields use these values.
  */
-export const BENCHMARK_SOURCE_URLS: Readonly<Record<BenchmarkId, string>> = {
+export const BENCHMARK_SOURCE_URLS: Readonly<Record<ProfileBenchmarkId, string>> = {
   swebench_verified: 'https://www.swebench.com/',
   // K3.1 Pro's SWE-Marathon score is vendor-reported; cite the announcement
   // until the official leaderboard carries a third-party row for this model.
@@ -84,6 +96,7 @@ export const BENCHMARK_SOURCE_URLS: Readonly<Record<BenchmarkId, string>> = {
   terminal_bench_4: 'https://www.vals.ai/benchmarks/terminal-bench-4',
   livecodebench: 'https://livecodebench.github.io/leaderboard.html',
   bfcl: 'https://gorilla.cs.berkeley.edu/leaderboard.html',
+  livebench_coding: 'https://livebench.ai/data/20261216/table.csv',
 };
 
 /**
@@ -98,7 +111,7 @@ export const BENCHMARK_LIVE_FETCH_URLS: Readonly<Partial<Record<BenchmarkId, str
  * Multiple benchmarks may contribute to the same dimension (averaged).
  */
 export const BENCHMARK_CAPABILITY_WEIGHTS: Readonly<
-  Record<BenchmarkId, Readonly<Partial<Record<CapabilityDimension, number>>>>
+  Record<ProfileBenchmarkId, Readonly<Partial<Record<CapabilityDimension, number>>>>
 > = {
   swebench_verified: { reasoning: 1, code_gen: 0.5 },
   swe_marathon: { reasoning: 1, code_gen: 1 },
@@ -106,6 +119,7 @@ export const BENCHMARK_CAPABILITY_WEIGHTS: Readonly<
   terminal_bench_4: { tool_use: 1, reasoning: 0.3 },
   livecodebench: { code_gen: 1 },
   bfcl: { tool_use: 1 },
+  livebench_coding: { code_gen: 1 },
 };
 
 export const CAPABILITY_DIMENSIONS = ['reasoning', 'code_gen', 'tool_use'] as const;
@@ -120,7 +134,7 @@ const leaderboardEntrySchema = z.object({
 });
 
 const leaderboardFixtureSchema = z.object({
-  benchmark: z.enum(BENCHMARK_IDS),
+  benchmark: z.enum(PROFILE_BENCHMARK_IDS),
   source_url: z.string().url(),
   scrape_date: z.string().regex(ISO_DATE_PATTERN),
   entries: z.array(leaderboardEntrySchema).min(1),
@@ -141,7 +155,7 @@ const modelProfileSchema = z.object({
   model_id: z.string().min(1),
   capabilities: capabilitiesSchema,
   benchmark_sources: z
-    .partialRecord(z.enum(BENCHMARK_IDS), benchmarkSourceSchema)
+    .partialRecord(z.enum(PROFILE_BENCHMARK_IDS), benchmarkSourceSchema)
     .refine((sources) => Object.keys(sources).length > 0, {
       message: 'benchmark_sources must include at least one benchmark',
     }),
@@ -151,10 +165,11 @@ const modelProfileSchema = z.object({
 export const DEFAULT_BENCHMARK_INGEST_NOTES = [
   'terminal_bench retains pre-4.x rows; terminal_bench_4 is the only key for Terminal-Bench 4.0/4.1 scores because the task distributions are not comparable.',
   'swebench_verified is frozen for new flagship rows: the board has no new entries since 2026-02-26 and OpenAI no longer reports it; do not invent replacement-board scores.',
+  'livebench_coding is the curated, version-frozen LiveBench Coding 2026-12-16 CSV. It supplies published code_gen coverage for the SP-334 rows; official BFCL V4 and LiveCodeBench have no candidate rows, so no BFCL/LiveCodeBench scores are inferred.',
 ] as const;
 
 const provenanceSchema = z.object({
-  source_urls: z.record(z.enum(BENCHMARK_IDS), z.string().url()),
+  source_urls: z.record(z.enum(PROFILE_BENCHMARK_IDS), z.string().url()),
   scrape_date: z.string().regex(ISO_DATE_PATTERN),
   catalog_freeze_date: z.string().regex(ISO_DATE_PATTERN),
   /** Versioning and source-freeze decisions (SP-333 / #201). */
@@ -169,6 +184,33 @@ const provenanceSchema = z.object({
  * Operators may extend `aliases` in `config/benchmark-profiles.json`; re-ingest
  * preserves that map (see CLI). Seed defaults cover common dogfood fleet IDs.
  */
+/**
+ * SP-334 published-row aliases. This map is also applied after preserved
+ * aliases during CLI re-ingest so temporary SP-333 same-family fallbacks are
+ * retargeted to the newly grounded canonical rows instead of remaining stale.
+ */
+const SP334_FLEET_BENCHMARK_ALIAS_UPDATES: Readonly<Record<string, string>> = {
+  'claude-opus-5-5': 'claude-opus-5-5',
+  'claude-sonnet-5-5': 'claude-sonnet-5-5',
+  'anthropic/claude-opus-5-5': 'claude-opus-5-5',
+  'anthropic/claude-sonnet-5-5': 'claude-sonnet-5-5',
+  'anthropic/claude-fable-5-2': 'claude-fable-5-2',
+  'github-copilot/claude-fable-5.2': 'claude-fable-5-2',
+  'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
+  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
+  'github-copilot/gpt-6.2-sol': 'gpt-6.2-sol',
+  'google/gemini-4-carbon': 'gemini-4-carbon',
+  'google/gemini-4-neon': 'gemini-4-neon',
+  'google/gemini-4-hydrogen': 'gemini-4-hydrogen',
+  'google-ai-ultra/gemini-4-carbon': 'gemini-4-carbon',
+  'google-ai-ultra/gemini-4-neon': 'gemini-4-neon',
+  'google-ai-ultra/gemini-4-hydrogen': 'gemini-4-hydrogen',
+  'github-copilot/gemini-4-carbon': 'gemini-4-carbon',
+  'github-copilot/gemini-4-neon': 'gemini-4-neon',
+  'github-copilot/gemini-4-hydrogen': 'gemini-4-hydrogen',
+  'zai/glm-5.4': 'glm-5.4',
+};
+
 export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> = {
   // Anthropic — registry short / dated / dot-notation IDs → fixture rows (SP-208 / #124)
   'claude-opus-4': 'claude-opus-4-5',
@@ -211,11 +253,7 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'github-copilot/claude-sonnet-4.5': 'claude-sonnet-4-6',
   'github-copilot/claude-sonnet-4': 'claude-sonnet-4-6',
   'github-copilot/claude-3.5-sonnet': 'claude-sonnet-4-6',
-  // SP-333 / #201: Copilot dotted 5.x ids alias to existing same-family rows.
-  // Lookup does not follow chains, so targets must be current model_id rows.
-  // Fable 5.2 has no grounded row yet; keep that Copilot id ungrounded.
-  'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
-  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+  // SP-334 updates dotted Opus/Sonnet aliases to their own published rows.
   'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
   // Copilot-exposed GPT → OpenAI row; retired gpt-5 is intentionally absent.
   'github-copilot/gpt-5-codex': 'gpt-5.3-codex',
@@ -263,6 +301,7 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'moonshotai/k3.1-pro-highspeed': 'k3.1-pro',
   'moonshotai/kimi-k3.1-pro': 'k3.1-pro',
   'moonshotai/kimi-k3.1-pro-highspeed': 'k3.1-pro',
+  ...SP334_FLEET_BENCHMARK_ALIAS_UPDATES,
 };
 
 /**
@@ -271,11 +310,12 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
  * family) as of the 2026-11-01 scrape, and repo policy forbids inventing
  * scores or cross-family collapse. Listed in artifact provenance so
  * operators can see the gap is deliberate, not a mapping bug.
- * - claude-fable-5-1 / claude-fable-5-2: no Fable-family leaderboard row exists.
+ * - claude-fable-5-1: no complete published-score row; Fable 5.2 is grounded by SP-334.
  * - gemini-3.1-pro-preview(-customtools): no 3.1 scores; pinned
  *   pattern_default by tests/unit/pi-model-mapper-coverage.test.ts and the
  *   customtools/base parity rule.
- * - gemini-4-argon / gemini-4-carbon / gemini-4-hydrogen: no Gemini 4 scores anywhere.
+ * - gemini-4-argon: retired from the current registry and outside SP-334's candidate rows;
+ *   Carbon, Neon, and Hydrogen have published TB4 + LiveBench Coding rows.
  * - gemini-flash-latest / gemini-flash-lite-latest: rolling ids tracking
  *   post-2.5 generations (SP-254); the only current-gen flash row
  *   (gemini-3-flash-preview, SWE-bench only) lacks tool_use coverage, so no
@@ -288,18 +328,12 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
 export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'claude-fable-5-1',
   'anthropic/claude-fable-5-1',
-  'claude-fable-5-2',
-  'github-copilot/claude-fable-5.2',
   'gemini-3.1-pro-preview',
   'gemini-3.1-pro-preview-customtools',
   'google/gemini-3.1-pro-preview',
   'google/gemini-3.1-pro-preview-customtools',
   'gemini-4-argon',
   'google/gemini-4-argon',
-  'gemini-4-carbon',
-  'google/gemini-4-carbon',
-  'gemini-4-hydrogen',
-  'google/gemini-4-hydrogen',
   'gemini-flash-latest',
   'gemini-flash-lite-latest',
   'google/gemini-flash-latest',
@@ -369,14 +403,14 @@ export interface IngestBenchmarkProfilesOptions {
 }
 
 export interface SkippedToolCallEntry {
-  readonly benchmark: BenchmarkId;
+  readonly benchmark: ProfileBenchmarkId;
   readonly model_id: string;
   readonly reasonCode: ToolCallValidationReasonCode;
   readonly detail?: string;
 }
 
-export function isToolUseBenchmark(benchmark: BenchmarkId): benchmark is ToolUseBenchmarkId {
-  return (TOOL_USE_BENCHMARK_IDS as readonly BenchmarkId[]).includes(benchmark);
+export function isToolUseBenchmark(benchmark: ProfileBenchmarkId): benchmark is ToolUseBenchmarkId {
+  return (TOOL_USE_BENCHMARK_IDS as readonly ProfileBenchmarkId[]).includes(benchmark);
 }
 
 function assertIsoDate(value: string, label: string): void {
@@ -445,7 +479,7 @@ export function loadBenchmarkFixturesFromDir(fixturesDir: string): BenchmarkLead
 }
 
 interface MutableModelAccumulator {
-  readonly benchmarkSources: Partial<Record<BenchmarkId, BenchmarkSourceScore>>;
+  readonly benchmarkSources: Partial<Record<ProfileBenchmarkId, BenchmarkSourceScore>>;
   readonly dimensionScores: Record<CapabilityDimension, number[]>;
 }
 
@@ -614,9 +648,14 @@ export function aggregateBenchmarkProfiles(
       : { ...DEFAULT_FLEET_BENCHMARK_ALIASES };
 
   // Deterministic code-unit sort (ids are ASCII); localeCompare varies with ICU/locale.
+  const groundedModelIds = new Set(models.map((model) => model.model_id));
   const ungroundedFleetIds = [
     ...new Set(options.ungroundedFleetIds ?? DEFAULT_UNGROUNDED_FLEET_IDS),
-  ].sort();
+  ]
+    // Re-ingest preserves operator metadata, but a newly published direct row or
+    // alias must retire the stale ungrounded marker (SP-334).
+    .filter((id) => !groundedModelIds.has(id) && aliases[id] === undefined)
+    .sort();
 
   const artifact: BenchmarkProfilesArtifact = {
     version: BENCHMARK_PROFILES_VERSION,
@@ -954,7 +993,11 @@ export async function runIngestCli(
     ...(parsed.scrapeDate !== undefined ? { scrapeDate: parsed.scrapeDate } : {}),
     // Operator-preserved aliases win on conflict; new seed defaults land on
     // re-ingest so scoped-fleet additions (SP-311) reach existing artifacts.
-    aliases: { ...DEFAULT_FLEET_BENCHMARK_ALIASES, ...(preservedAliases ?? {}) },
+    aliases: {
+      ...DEFAULT_FLEET_BENCHMARK_ALIASES,
+      ...(preservedAliases ?? {}),
+      ...SP334_FLEET_BENCHMARK_ALIAS_UPDATES,
+    },
     ungroundedFleetIds: [
       ...new Set([...DEFAULT_UNGROUNDED_FLEET_IDS, ...(preservedUngrounded ?? [])]),
     ],
