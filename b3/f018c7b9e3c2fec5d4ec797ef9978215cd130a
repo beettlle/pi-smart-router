@@ -1,0 +1,20 @@
+spine-tasks/CONTEXT.md
+  s_d146ccf5c31e40::t_e7b05435362156 1086
+  s_d146ccf5c31e40::t_72b8a7dfda597e 3,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b3f018c7b9e3c2fec5d4ec797ef9978215cd130a",
+  "prompts": {},
+  "sessions": {
+    "s_d146ccf5c31e40": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-09f6e9dc-cc58-4c9b-8487-19b588fc38a2",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
