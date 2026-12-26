@@ -95,6 +95,10 @@ New flagship **rows** are SP-334. Do not invent scores.
 - [ ] Versioned `terminal_bench_4` key landed; aliases and ungrounded ids updated
 - [ ] Contract green
 
+## Amendments
+
+- **2026-12-26 contract retry:** `resolveBenchmarkModelId` / `lookupBenchmarkRow` do **not** follow alias chains. Every alias target must be an **existing** `models[].model_id` in the current artifact. Do not point `github-copilot/claude-opus-5.5`, `github-copilot/claude-sonnet-5.5`, or `github-copilot/claude-fable-5.2` at `claude-opus-5-5` / `claude-sonnet-5-5` / `claude-fable-5-2` until SP-334 adds those rows. Use the same-family grounded rows already used by the unprefixed 5.x aliases (`claude-opus-4-5`, `claude-sonnet-4-6`, and an existing Fable policy that does not invent a missing row). `openai-codex/gpt-6*` self-aliases may stay ungrounded until SP-334; they must not silently unground a Copilot id that already has a same-family grounded successor.
+
 ## Git Commit Convention
 
 - `feat(SP-333): complete Step N — description`

@@ -5,14 +5,20 @@
       "swebench_verified": "https://www.swebench.com/",
       "swe_marathon": "https://www.kimi.ai/blog/kimi-k3-1-pro",
       "terminal_bench": "https://www.tbench.ai/leaderboard",
+      "terminal_bench_4": "https://www.vals.ai/benchmarks/terminal-bench-4",
       "livecodebench": "https://livecodebench.github.io/leaderboard.html",
       "bfcl": "https://gorilla.cs.berkeley.edu/leaderboard.html"
     },
     "scrape_date": "2026-12-26",
     "catalog_freeze_date": "2026-12-26",
+    "ingest_notes": [
+      "terminal_bench retains pre-4.x rows; terminal_bench_4 is the only key for Terminal-Bench 4.0/4.1 scores because the task distributions are not comparable.",
+      "swebench_verified is frozen for new flagship rows: the board has no new entries since 2026-02-26 and OpenAI no longer reports it; do not invent replacement-board scores."
+    ],
     "ungrounded_fleet_ids": [
       "anthropic/claude-fable-5-1",
       "claude-fable-5-1",
+      "claude-fable-5-2",
       "gemini-3.1-pro-preview",
       "gemini-3.1-pro-preview-customtools",
       "gemini-4-argon",
@@ -20,6 +26,9 @@
       "gemini-4-hydrogen",
       "gemini-flash-latest",
       "gemini-flash-lite-latest",
+      "github-copilot/claude-fable-5.2",
+      "github-copilot/mai-code-2",
+      "github-copilot/mai-code-2-flash",
       "google/gemini-3.1-pro-preview",
       "google/gemini-3.1-pro-preview-customtools",
       "google/gemini-4-argon",
@@ -32,7 +41,9 @@
       "kimi-coding/k3",
       "kimi-coding/k3-256k",
       "kimi-coding/kimi-k3",
-      "kimi-k3"
+      "kimi-k3",
+      "mai-code-2",
+      "mai-code-2-flash"
     ]
   },
   "aliases": {
@@ -58,11 +69,11 @@
     "claude-sonnet-4-5": "claude-sonnet-4-6",
     "claude-sonnet-4.5": "claude-sonnet-4-6",
     "claude-sonnet-5-5": "claude-sonnet-4-6",
-    "composer-1": "gpt-5.3-codex",
-    "composer-latest": "gpt-5.3-codex",
-    "cursor/auto": "gpt-5.3-codex",
-    "cursor/composer-latest": "gpt-5.3-codex",
-    "default": "gpt-5.3-codex",
+    "composer-1": "claude-opus-4-5",
+    "composer-latest": "claude-opus-4-5",
+    "cursor/auto": "claude-opus-4-5",
+    "cursor/composer-latest": "claude-opus-4-5",
+    "default": "claude-opus-4-5",
     "gemini-1.5-flash": "gemini-2.5-flash",
     "gemini-2.0-flash": "gemini-2.5-flash",
     "gemini-2.0-flash-001": "gemini-2.5-flash",
@@ -71,15 +82,16 @@
     "gemini-2.5-flash-preview": "gemini-2.5-flash",
     "gemini-flash-8b": "gemini-2.5-flash",
     "github-copilot/claude-3.5-sonnet": "claude-sonnet-4-6",
+    "github-copilot/claude-haiku-5.5": "claude-haiku-4-5",
+    "github-copilot/claude-opus-5.5": "claude-opus-4-5",
     "github-copilot/claude-sonnet-4": "claude-sonnet-4-6",
     "github-copilot/claude-sonnet-4.5": "claude-sonnet-4-6",
+    "github-copilot/claude-sonnet-5.5": "claude-sonnet-4-6",
     "github-copilot/gemini-2.0-flash": "gemini-2.5-flash",
     "github-copilot/gemini-2.5-flash": "gemini-2.5-flash",
-    "github-copilot/gpt-5": "gpt-5.3-codex",
     "github-copilot/gpt-5-codex": "gpt-5.3-codex",
     "google/gemini-2.5-flash": "gemini-2.5-flash",
     "google/gemini-3-pro-preview": "gemini-3-pro-preview",
-    "gpt-5": "gpt-5.3-codex",
     "gpt-5-codex": "gpt-5.3-codex",
     "gpt-5.3": "gpt-5.3-codex",
     "gpt-5.5": "gpt-5.3-codex",
@@ -93,7 +105,12 @@
     "moonshotai/k3.1-pro": "k3.1-pro",
     "moonshotai/k3.1-pro-highspeed": "k3.1-pro",
     "moonshotai/kimi-k3.1-pro": "k3.1-pro",
-    "moonshotai/kimi-k3.1-pro-highspeed": "k3.1-pro"
+    "moonshotai/kimi-k3.1-pro-highspeed": "k3.1-pro",
+    "openai-codex/gpt-5.3-codex": "gpt-5.3-codex",
+    "openai-codex/gpt-6-luna": "gpt-6-luna",
+    "openai-codex/gpt-6.1-terra": "gpt-6.1-terra",
+    "openai-codex/gpt-6.2-sol": "gpt-6.2-sol",
+    "openai-codex/gpt-6.3-astra": "gpt-6.3-astra"
   },
   "models": [
     {
@@ -257,9 +274,9 @@
     {
       "model_id": "k3.1-pro",
       "capabilities": {
-        "reasoning": 0.557,
+        "reasoning": 0.5835,
         "code_gen": 0.517,
-        "tool_use": 0.597
+        "tool_use": 0.6167
       },
       "benchmark_sources": {
         "swe_marathon": {
@@ -269,6 +286,10 @@
         "terminal_bench": {
           "raw_score": 59.7,
           "normalized": 0.597
+        },
+        "terminal_bench_4": {
+          "raw_score": 63.64,
+          "normalized": 0.6364
         }
       }
     }

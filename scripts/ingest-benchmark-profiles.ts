@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Benchmark capability profile ingest — SP-134 / SP-179 / SP-311, GitHub #75 / #100 / #193.
+ * Benchmark capability profile ingest — SP-134 / SP-179 / SP-311 / SP-333,
+ * GitHub #75 / #100 / #193 / #201.
  *
  * Modes:
  * 1. Fixtures (default, CI-safe) — checked-in leaderboard snapshots, no network.
@@ -37,6 +38,9 @@ export const BENCHMARK_IDS = [
   'swebench_verified',
   'swe_marathon',
   'terminal_bench',
+  // SP-333 / #201: Terminal-Bench 4.x is a separate task distribution. Never
+  // combine these scores with the pre-4.x rows retained under terminal_bench.
+  'terminal_bench_4',
   'livecodebench',
   'bfcl',
 ] as const;
@@ -44,7 +48,11 @@ export const BENCHMARK_IDS = [
 export type BenchmarkId = (typeof BENCHMARK_IDS)[number];
 
 /** Benchmarks whose rows may carry representative tool-call snippets (SP-135). */
-export const TOOL_USE_BENCHMARK_IDS = ['terminal_bench', 'bfcl'] as const satisfies readonly BenchmarkId[];
+export const TOOL_USE_BENCHMARK_IDS = [
+  'terminal_bench',
+  'terminal_bench_4',
+  'bfcl',
+] as const satisfies readonly BenchmarkId[];
 
 export type ToolUseBenchmarkId = (typeof TOOL_USE_BENCHMARK_IDS)[number];
 
@@ -73,6 +81,7 @@ export const BENCHMARK_SOURCE_URLS: Readonly<Record<BenchmarkId, string>> = {
   // until the official leaderboard carries a third-party row for this model.
   swe_marathon: 'https://www.kimi.ai/blog/kimi-k3-1-pro',
   terminal_bench: 'https://www.tbench.ai/leaderboard',
+  terminal_bench_4: 'https://www.vals.ai/benchmarks/terminal-bench-4',
   livecodebench: 'https://livecodebench.github.io/leaderboard.html',
   bfcl: 'https://gorilla.cs.berkeley.edu/leaderboard.html',
 };
@@ -94,6 +103,7 @@ export const BENCHMARK_CAPABILITY_WEIGHTS: Readonly<
   swebench_verified: { reasoning: 1, code_gen: 0.5 },
   swe_marathon: { reasoning: 1, code_gen: 1 },
   terminal_bench: { tool_use: 1, reasoning: 0.3 },
+  terminal_bench_4: { tool_use: 1, reasoning: 0.3 },
   livecodebench: { code_gen: 1 },
   bfcl: { tool_use: 1 },
 };
@@ -137,10 +147,18 @@ const modelProfileSchema = z.object({
     }),
 });
 
+/** Artifact-level ingest decisions whose rationale cannot be expressed by URLs alone. */
+export const DEFAULT_BENCHMARK_INGEST_NOTES = [
+  'terminal_bench retains pre-4.x rows; terminal_bench_4 is the only key for Terminal-Bench 4.0/4.1 scores because the task distributions are not comparable.',
+  'swebench_verified is frozen for new flagship rows: the board has no new entries since 2026-02-26 and OpenAI no longer reports it; do not invent replacement-board scores.',
+] as const;
+
 const provenanceSchema = z.object({
   source_urls: z.record(z.enum(BENCHMARK_IDS), z.string().url()),
   scrape_date: z.string().regex(ISO_DATE_PATTERN),
   catalog_freeze_date: z.string().regex(ISO_DATE_PATTERN),
+  /** Versioning and source-freeze decisions (SP-333 / #201). */
+  ingest_notes: z.array(z.string().min(1)).optional(),
   /** Scoped fleet ids deliberately left on pattern defaults (SP-311 / #193). */
   ungrounded_fleet_ids: z.array(z.string().min(1)).optional(),
 });
@@ -173,7 +191,7 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   // OpenAI — frontier coding IDs → gpt-5.3-codex row
   'gpt-5.5': 'gpt-5.3-codex',
   'gpt-5.3': 'gpt-5.3-codex',
-  'gpt-5': 'gpt-5.3-codex',
+  // SP-333: retired `gpt-5` is deliberately not aliased to a different model.
   'gpt-5-codex': 'gpt-5.3-codex',
   // Gemini — flash family variants → gemini-2.5-flash row (SP-208 / #124)
   'gemini-2.5-flash-preview': 'gemini-2.5-flash',
@@ -193,18 +211,32 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'github-copilot/claude-sonnet-4.5': 'claude-sonnet-4-6',
   'github-copilot/claude-sonnet-4': 'claude-sonnet-4-6',
   'github-copilot/claude-3.5-sonnet': 'claude-sonnet-4-6',
-  // Copilot-exposed GPT → OpenAI row
-  'github-copilot/gpt-5': 'gpt-5.3-codex',
+  // SP-333 / #201: Copilot dotted 5.x ids alias to existing same-family rows.
+  // Lookup does not follow chains, so targets must be current model_id rows.
+  // Fable 5.2 has no grounded row yet; keep that Copilot id ungrounded.
+  'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
+  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+  'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
+  // Copilot-exposed GPT → OpenAI row; retired gpt-5 is intentionally absent.
   'github-copilot/gpt-5-codex': 'gpt-5.3-codex',
   // Copilot-exposed Gemini → Gemini row (NOT OpenAI)
   'github-copilot/gemini-2.5-flash': 'gemini-2.5-flash',
   'github-copilot/gemini-2.0-flash': 'gemini-2.5-flash',
-  // Cursor / opaque fleet placeholders → strongest grounded coding row
-  'cursor/auto': 'gpt-5.3-codex',
-  'composer-latest': 'gpt-5.3-codex',
-  'composer-1': 'gpt-5.3-codex',
-  'cursor/composer-latest': 'gpt-5.3-codex',
-  default: 'gpt-5.3-codex',
+  // OpenAI Codex registry ids → existing rows or the published-score rows
+  // explicitly scheduled in SP-334. No scores are invented by these aliases.
+  'openai-codex/gpt-5.3-codex': 'gpt-5.3-codex',
+  'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
+  'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
+  'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
+  'openai-codex/gpt-6-luna': 'gpt-6-luna',
+  // Cursor / opaque fleet placeholders → strongest existing all-dimension row.
+  // SP-333: gpt-5.3-codex is retired and its GPT-6 successor rows are SP-334;
+  // never retarget these opaque ids to a row that does not exist yet.
+  'cursor/auto': 'claude-opus-4-5',
+  'composer-latest': 'claude-opus-4-5',
+  'composer-1': 'claude-opus-4-5',
+  'cursor/composer-latest': 'claude-opus-4-5',
+  default: 'claude-opus-4-5',
   // SP-311 / #193 — scoped Claude 5.x fleet ids → closest grounded same-family
   // row (precedent: gpt-5.5 → gpt-5.3-codex). Public leaderboards carry no
   // Claude 5.x scores as of the 2026-11-01 scrape; aliasing to the newest
@@ -239,7 +271,7 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
  * family) as of the 2026-11-01 scrape, and repo policy forbids inventing
  * scores or cross-family collapse. Listed in artifact provenance so
  * operators can see the gap is deliberate, not a mapping bug.
- * - claude-fable-5-1: no Fable-family leaderboard row exists.
+ * - claude-fable-5-1 / claude-fable-5-2: no Fable-family leaderboard row exists.
  * - gemini-3.1-pro-preview(-customtools): no 3.1 scores; pinned
  *   pattern_default by tests/unit/pi-model-mapper-coverage.test.ts and the
  *   customtools/base parity rule.
@@ -250,10 +282,14 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
  *   complete grounded row exists to alias onto.
  * - k3 / k3-256k: Terminal-Bench has public K3 results, but no public
  *   code_gen-capable source completes this artifact's capability vector.
+ * - mai-code-2 / mai-code-2-flash: no public Terminal-Bench, BFCL, or
+ *   LiveCodeBench score found (SP-333 / #201).
  */
 export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'claude-fable-5-1',
   'anthropic/claude-fable-5-1',
+  'claude-fable-5-2',
+  'github-copilot/claude-fable-5.2',
   'gemini-3.1-pro-preview',
   'gemini-3.1-pro-preview-customtools',
   'google/gemini-3.1-pro-preview',
@@ -274,6 +310,10 @@ export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'kimi-coding/k3',
   'kimi-coding/k3-256k',
   'kimi-coding/kimi-k3',
+  'mai-code-2',
+  'mai-code-2-flash',
+  'github-copilot/mai-code-2',
+  'github-copilot/mai-code-2-flash',
 ];
 
 const fleetAliasesSchema = z.record(z.string().min(1), z.string().min(1));
@@ -584,6 +624,7 @@ export function aggregateBenchmarkProfiles(
       source_urls: { ...BENCHMARK_SOURCE_URLS },
       scrape_date: scrapeDate,
       catalog_freeze_date: catalogFreezeDate,
+      ingest_notes: [...DEFAULT_BENCHMARK_INGEST_NOTES],
       ...(ungroundedFleetIds.length > 0 ? { ungrounded_fleet_ids: ungroundedFleetIds } : {}),
     },
     aliases,
@@ -739,6 +780,8 @@ export function buildUsageText(): string {
     'HTML pages fail the live attempt for that benchmark only, then fall back — scores',
     'are never invented. If every source fails for a benchmark, the profiles output',
     'file is left unchanged.',
+    'provenance.ingest_notes records the Terminal-Bench version split and SWE-bench',
+    'Verified freeze (SP-333 / #201).',
     'provenance.ungrounded_fleet_ids documents scoped fleet ids intentionally kept on',
     'SP-310 pattern defaults (SP-311 / #193).',
   ].join('\n');
@@ -959,7 +1002,7 @@ export async function runIngestCli(
     `  catalog_freeze_date=${artifact.provenance.catalog_freeze_date}, scrape_date=${artifact.provenance.scrape_date}`,
   );
   console.error(
-    '  tool-call validation: Switchcraft-style AST checks on optional tool_call_snippet for terminal_bench/bfcl rows',
+    '  tool-call validation: Switchcraft-style AST checks on optional tool_call_snippet for terminal_bench/terminal_bench_4/bfcl rows',
   );
   console.error(
     '  fleet aliases: seed defaults merged under operator-preserved aliases (SP-174 / SP-311)',

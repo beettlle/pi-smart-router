@@ -28,8 +28,8 @@ export type {
 /**
  * Registry of adapters keyed by benchmark id.
  * The original four benchmarks use native adapters (SP-182–SP-185).
- * terminal_bench and swe_marathon have no default liveFetchUrl (operator
- * `--live-url` only); SWE-Marathon currently carries curated vendor results.
+ * terminal_bench, terminal_bench_4, and swe_marathon have no default liveFetchUrl
+ * (operator `--live-url` only); SWE-Marathon currently carries curated vendor results.
  */
 export const LEADERBOARD_ADAPTERS: Readonly<Record<BenchmarkId, LeaderboardAdapter>> = {
   swebench_verified: swebenchVerifiedAdapter,
@@ -40,6 +40,11 @@ export const LEADERBOARD_ADAPTERS: Readonly<Record<BenchmarkId, LeaderboardAdapt
   livecodebench: livecodebenchAdapter,
   bfcl: bfclAdapter,
   terminal_bench: terminalBenchAdapter,
+  // SP-333: keep 4.x mirrors separate from the legacy Terminal-Bench adapter.
+  terminal_bench_4: createFixtureShapedStubAdapter({
+    id: 'terminal_bench_4',
+    provenanceUrl: BENCHMARK_SOURCE_URLS.terminal_bench_4,
+  }),
 };
 
 export function getLeaderboardAdapter(benchmark: BenchmarkId): LeaderboardAdapter {

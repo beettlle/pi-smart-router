@@ -1,0 +1,11 @@
+{
+  "benchmark": "terminal_bench_4",
+  "source_url": "https://www.vals.ai/benchmarks/terminal-bench-4",
+  "scrape_date": "2026-12-26",
+  "entries": [
+    {
+      "model_id": "k3.1-pro",
+      "score": 63.64
+    }
+  ]
+}

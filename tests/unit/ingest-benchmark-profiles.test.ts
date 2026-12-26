@@ -13,6 +13,7 @@ import {
   BenchmarkIngestError,
   buildUsageText,
   DEFAULT_BENCHMARK_FIXTURES_DIR,
+  DEFAULT_BENCHMARK_INGEST_NOTES,
   DEFAULT_FLEET_BENCHMARK_ALIASES,
   DEFAULT_RECORDED_LEADERBOARDS_DIR,
   DEFAULT_UNGROUNDED_FLEET_IDS,
@@ -107,6 +108,7 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
     expect(artifact.provenance.catalog_freeze_date).toBe('2026-07-09');
     expect(artifact.provenance.scrape_date).toBe('2026-07-09');
     expect(artifact.provenance.source_urls.swebench_verified).toContain('swebench.com');
+    expect(artifact.provenance.ingest_notes).toEqual([...DEFAULT_BENCHMARK_INGEST_NOTES]);
     expect(artifact.models).toHaveLength(2);
 
     const opus = artifact.models.find((row) => row.model_id === 'claude-opus-4-5');
@@ -169,7 +171,7 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
     });
 
     expect(artifact.aliases?.['claude-opus-4']).toBe('claude-opus-4-5');
-    expect(artifact.aliases?.['cursor/auto']).toBe('gpt-5.3-codex');
+    expect(artifact.aliases?.['cursor/auto']).toBe('claude-opus-4-5');
     expect(artifact.aliases?.['gemini-2.5-flash-preview']).toBe('gemini-2.5-flash');
   });
 
@@ -247,6 +249,7 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
 
   it('identifies tool-use benchmarks for AST validation', () => {
     expect(isToolUseBenchmark('terminal_bench')).toBe(true);
+    expect(isToolUseBenchmark('terminal_bench_4')).toBe(true);
     expect(isToolUseBenchmark('bfcl')).toBe(true);
     expect(isToolUseBenchmark('swebench_verified')).toBe(false);
   });
@@ -324,6 +327,130 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
     expect(() =>
       aggregateBenchmarkProfiles(fixtures, { catalogFreezeDate: '2026-07-09' }),
     ).not.toThrow();
+  });
+});
+
+describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)', () => {
+  it('keeps every legacy terminal_bench score intact and grounds TB4 separately', () => {
+    expect(BENCHMARK_IDS).toContain('terminal_bench');
+    expect(BENCHMARK_IDS).toContain('terminal_bench_4');
+
+    const legacyFixture = parseBenchmarkLeaderboardFixture(
+      readFileSync(join(DEFAULT_BENCHMARK_FIXTURES_DIR, 'terminal_bench.json'), 'utf8'),
+      'terminal_bench.json',
+    );
+    const artifact = ingestBenchmarkProfilesFromDir(DEFAULT_BENCHMARK_FIXTURES_DIR, {
+      catalogFreezeDate: '2026-12-26',
+      scrapeDate: '2026-12-26',
+    });
+
+    for (const entry of legacyFixture.entries) {
+      const row = artifact.models.find((model) => model.model_id === entry.model_id);
+      expect(row?.benchmark_sources.terminal_bench?.raw_score, entry.model_id).toBe(entry.score);
+    }
+
+    const k31 = artifact.models.find((model) => model.model_id === 'k3.1-pro');
+    expect(k31?.benchmark_sources.terminal_bench?.raw_score).toBe(59.7);
+    expect(k31?.benchmark_sources.terminal_bench_4?.raw_score).toBe(63.64);
+    expect(artifact.provenance.source_urls.terminal_bench_4).toBe(
+      'https://www.vals.ai/benchmarks/terminal-bench-4',
+    );
+  });
+
+  it('records the versioned-key decision and SWE-bench Verified freeze in provenance', () => {
+    const artifact = ingestBenchmarkProfilesFromDir(DEFAULT_BENCHMARK_FIXTURES_DIR, {
+      catalogFreezeDate: '2026-12-26',
+      scrapeDate: '2026-12-26',
+    });
+
+    expect(artifact.provenance.ingest_notes).toEqual([...DEFAULT_BENCHMARK_INGEST_NOTES]);
+    expect(artifact.provenance.ingest_notes?.join(' ')).toMatch(/terminal_bench_4/);
+    expect(artifact.provenance.ingest_notes?.join(' ')).toMatch(/swebench_verified is frozen/);
+  });
+
+  it('ships Copilot dotted Claude and OpenAI Codex aliases without retired gpt-5 aliases', () => {
+    const expectedAliases: Readonly<Record<string, string>> = {
+      'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
+      'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+      'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
+      'openai-codex/gpt-5.3-codex': 'gpt-5.3-codex',
+      'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
+      'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
+      'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
+      'openai-codex/gpt-6-luna': 'gpt-6-luna',
+    };
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+    const groundedIds = new Set(artifact.models.map((model) => model.model_id));
+
+    for (const [alias, target] of Object.entries(expectedAliases)) {
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[alias], alias).toBe(target);
+      expect(artifact.aliases?.[alias], alias).toBe(target);
+    }
+    for (const retired of ['gpt-5', 'github-copilot/gpt-5']) {
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[retired], retired).toBeUndefined();
+      expect(artifact.aliases?.[retired], retired).toBeUndefined();
+    }
+
+    // Lookup is direct (no alias-chain traversal). Only the explicit SP-334
+    // OpenAI Codex self-aliases may point at rows that do not exist yet.
+    const sp334SelfAliases = new Set([
+      'openai-codex/gpt-6.3-astra',
+      'openai-codex/gpt-6.2-sol',
+      'openai-codex/gpt-6.1-terra',
+      'openai-codex/gpt-6-luna',
+    ]);
+    for (const [alias, target] of Object.entries(artifact.aliases ?? {})) {
+      if (!sp334SelfAliases.has(alias)) {
+        expect(groundedIds.has(target), `${alias} -> ${target}`).toBe(true);
+      }
+    }
+
+    for (const id of ['claude-fable-5-2', 'github-copilot/claude-fable-5.2']) {
+      expect(DEFAULT_UNGROUNDED_FLEET_IDS, id).toContain(id);
+      expect(artifact.provenance.ungrounded_fleet_ids, id).toContain(id);
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[id], id).toBeUndefined();
+      expect(artifact.aliases?.[id], id).toBeUndefined();
+    }
+  });
+
+  it('keeps opaque fleet placeholders on an existing row, never a missing successor', () => {
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+    const groundedIds = new Set(artifact.models.map((model) => model.model_id));
+
+    for (const alias of [
+      'default',
+      'cursor/auto',
+      'composer-latest',
+      'composer-1',
+      'cursor/composer-latest',
+    ]) {
+      const target = DEFAULT_FLEET_BENCHMARK_ALIASES[alias];
+      expect(target, alias).toBe('claude-opus-4-5');
+      expect(groundedIds.has(target!), alias).toBe(true);
+      expect(artifact.aliases?.[alias], alias).toBe(target);
+    }
+  });
+
+  it('marks both MAI Code 2 registry forms ungrounded in defaults and artifact', () => {
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+
+    for (const id of [
+      'mai-code-2',
+      'mai-code-2-flash',
+      'github-copilot/mai-code-2',
+      'github-copilot/mai-code-2-flash',
+    ]) {
+      expect(DEFAULT_UNGROUNDED_FLEET_IDS, id).toContain(id);
+      expect(artifact.provenance.ungrounded_fleet_ids, id).toContain(id);
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[id], id).toBeUndefined();
+      expect(artifact.aliases?.[id], id).toBeUndefined();
+    }
   });
 });
 
@@ -521,16 +648,17 @@ describe('SP-316 Kimi K3.1 Pro grounding (#197)', () => {
     const row = artifact.models.find((model) => model.model_id === 'k3.1-pro');
 
     expect(row).toBeDefined();
-    // Official Terminal-Bench 4.0 (2026-10-24), preferred over Moonshot's 65.7.
+    // Legacy Terminal-Bench row remains unchanged; TB 4.0 uses its own key (SP-333).
     expect(row!.benchmark_sources.terminal_bench?.raw_score).toBe(59.7);
+    expect(row!.benchmark_sources.terminal_bench_4?.raw_score).toBe(63.64);
     // Moonshot announcement, Claude Code harness; no third-party row was available.
     expect(row!.benchmark_sources.swe_marathon?.raw_score).toBe(51.7);
     expect(row!.benchmark_sources.swebench_verified).toBeUndefined();
     expect(row!.benchmark_sources.livecodebench).toBeUndefined();
     expect(row!.benchmark_sources.bfcl).toBeUndefined();
-    expect(row!.capabilities.reasoning).toBeCloseTo((0.597 + 0.517) / 2, 10);
+    expect(row!.capabilities.reasoning).toBe(0.5835);
     expect(row!.capabilities.code_gen).toBeCloseTo(0.517, 10);
-    expect(row!.capabilities.tool_use).toBeCloseTo(0.597, 10);
+    expect(row!.capabilities.tool_use).toBeCloseTo((0.597 + 0.6364) / 2, 10);
 
     const sweMarathonFixture = parseBenchmarkLeaderboardFixture(
       readFileSync(join(DEFAULT_BENCHMARK_FIXTURES_DIR, 'swe_marathon.json'), 'utf8'),
@@ -624,7 +752,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
       BENCHMARK_SOURCE_URLS.swebench_verified,
     );
     expect(artifact.aliases?.['claude-opus-4']).toBe('claude-opus-4-5');
-    expect(artifact.aliases?.['cursor/auto']).toBe('gpt-5.3-codex');
+    expect(artifact.aliases?.['cursor/auto']).toBe('claude-opus-4-5');
 
     for (const benchmark of BENCHMARK_IDS) {
       const text = readFileSync(
@@ -639,7 +767,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
     }
   });
 
-  it('registry has four native adapters plus the curated SWE-Marathon mirror', () => {
+  it('registry covers native, curated, and versioned Terminal-Bench adapters', () => {
     expect(Object.keys(LEADERBOARD_ADAPTERS).sort()).toEqual([...BENCHMARK_IDS].sort());
     expect(getDefaultLiveFetchUrls()).toEqual({
       swebench_verified:
@@ -705,6 +833,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
         'swe_marathon.json',
         'swebench_verified.json',
         'terminal_bench.json',
+        'terminal_bench_4.json',
       ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -875,6 +1004,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
         'swe_marathon.json',
         'swebench_verified.json',
         'terminal_bench.json',
+        'terminal_bench_4.json',
       ]);
       const recorded = parseBenchmarkLeaderboardFixture(
         readFileSync(join(recordDir, 'swebench_verified.json'), 'utf8'),
@@ -939,7 +1069,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
       expect(byId.livecodebench?.fixture.entries.length).toBeGreaterThan(0);
 
       writeRecordedLeaderboardSnapshots(result.fixtures, recordDir);
-      expect(readdirSync(recordDir).filter((n) => n.endsWith('.json'))).toHaveLength(5);
+      expect(readdirSync(recordDir).filter((n) => n.endsWith('.json'))).toHaveLength(6);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

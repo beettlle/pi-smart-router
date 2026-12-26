@@ -299,6 +299,69 @@ describe('mapPiModelToProfile', () => {
 
       expect(profile.tier).toBe('frontier-cloud');
     });
+
+    it('keeps gemini-3.5-flash-lite economical', () => {
+      const profile = mapPiModelToProfile(
+        makeInput({ provider: 'google-ai-ultra', id: 'gemini-3.5-flash-lite' }),
+      );
+
+      expect(profile.tier).toBe('economical-cloud');
+      expect(profile.capabilities).toEqual(ECONOMICAL_CAPS);
+      expect(profile.capability_source).toBe('pattern_default');
+    });
+  });
+
+  describe('Gemini 4 frontier variants (SP-332 / #203)', () => {
+    it.each(['google', 'github-copilot', 'google-ai-ultra'] as const)(
+      'maps %s-prefixed Carbon, Neon, and Hydrogen to frontier; Hydrogen stays frontier by operator decision',
+      (provider) => {
+        // Operator decision (2026-12-25): no economical Hydrogen rule. SP-334
+        // benchmark grounding will differentiate Hydrogen below Neon and Carbon.
+        for (const modelId of [
+          'gemini-4-carbon',
+          'gemini-4-neon',
+          'gemini-4-hydrogen',
+        ] as const) {
+          const profile = mapPiModelToProfile(
+            makeInput({ provider, id: `${provider}/${modelId}` }),
+          );
+
+          expect(profile.tier, `${provider}/${modelId}`).toBe('frontier-cloud');
+          expect(profile.capabilities, `${provider}/${modelId}`).toEqual(FRONTIER_CAPS);
+          expect(profile.capability_source, `${provider}/${modelId}`).toBe('pattern_default');
+        }
+      },
+    );
+  });
+
+  describe('cloud-hosted Gemma family (SP-332 / #203)', () => {
+    it.each(['google', 'nvidia', 'huggingface', 'custom-cloud'] as const)(
+      'maps gemma-4-31b-it on cloud provider %s to economical pattern defaults',
+      (provider) => {
+        const profile = mapPiModelToProfile(
+          makeInput({ provider, id: 'gemma-4-31b-it' }),
+        );
+
+        expect(profile.tier).toBe('economical-cloud');
+        expect(profile.capabilities).toEqual(ECONOMICAL_CAPS);
+        expect(profile.capability_source).toBe('pattern_default');
+        expect(profile.pricing.fallback_cost_per_1m).toBe(0.8);
+      },
+    );
+
+    it.each(['lmstudio', 'ollama'] as const)(
+      'keeps gemma-4-31b-it on local provider %s at zero-tier',
+      (provider) => {
+        const profile = mapPiModelToProfile(
+          makeInput({ provider, id: 'gemma-4-31b-it' }),
+        );
+
+        expect(profile.tier).toBe('zero-tier');
+        expect(profile.capabilities).toEqual({ reasoning: 0.3, code_gen: 0.6, tool_use: 0.1 });
+        expect(profile.pricing.fallback_cost_per_1m).toBe(0);
+        expect(profile.endpoint).toBe('http://localhost:1234/v1');
+      },
+    );
   });
 
   describe('SP-310 scoped fleet family rules (#193)', () => {
@@ -570,7 +633,7 @@ describe('mapPiModelToProfile', () => {
       );
 
       expect(profile.tier).toBe('frontier-cloud');
-      // Alias → gpt-5.3-codex (not pattern 0.9/0.95)
+      // SP-333: opaque Cursor alias → existing claude-opus-4-5 row.
       expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 4);
       expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 4);
       expect(profile.capability_source).toBe('benchmark');
@@ -699,6 +762,32 @@ describe('mapPiModelToProfile', () => {
       expect(matchesDeepSeekAdapter(deepseek)).toBe(true);
       expect(matchesZaiAdapter(deepseek)).toBe(false);
       expect(matchesDeepSeekAdapter(glm)).toBe(false);
+    });
+  });
+
+  describe('MAI Code family (SP-331 / #204)', () => {
+    it.each([
+      { id: 'mai-code-2', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
+      {
+        id: 'github-copilot/mai-code-2',
+        tier: 'frontier-cloud',
+        capabilities: FRONTIER_CAPS,
+      },
+      { id: 'mai-code-3.1', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
+      { id: 'mai-code-2-flash', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+      {
+        id: 'github-copilot/mai-code-2-flash',
+        tier: 'economical-cloud',
+        capabilities: ECONOMICAL_CAPS,
+      },
+      { id: 'mai-code-1.1-flash', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+      { id: 'mai-code-1.1', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+    ] as const)('maps $id to $tier with MAI pattern defaults', ({ id, tier, capabilities }) => {
+      const profile = mapPiModelToProfile(makeInput({ provider: 'github-copilot', id }));
+
+      expect(profile.tier).toBe(tier);
+      expect(profile.capabilities).toEqual(capabilities);
+      expect(profile.capability_source).toBe('pattern_default');
     });
   });
 
@@ -850,16 +939,14 @@ describe('mapPiModelToProfile', () => {
       setBenchmarkProfilesPathForTests(DEFAULT_BENCHMARK_PROFILES_PATH);
       const expected = expectedBenchmarkCaps('cursor/auto', CURSOR_AUTO_CAPS);
 
-      // Real dogfood Cursor fleet id — resolves to the gpt-5.3-codex row.
-      // SP-312: that row is the cohort best of its pattern family, so the
-      // fairness rescale anchors it exactly at the family default; what marks
-      // the id as grounded is capability_source, not a raw-score delta.
+      // Real dogfood Cursor fleet id — SP-333 keeps this opaque alias on the
+      // existing claude-opus-4-5 row after retiring its gpt-5.3-codex target.
       const profile = mapPiModelToProfile(
         makeInput({ provider: 'cursor', id: 'cursor/auto' }),
       );
 
       expect(profile.capability_source).toBe('benchmark');
-      expect(resolveBenchmarkModelId('cursor/auto')).toBe('gpt-5.3-codex');
+      expect(resolveBenchmarkModelId('cursor/auto')).toBe('claude-opus-4-5');
       expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 4);
       expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 4);
       expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 4);
@@ -1056,7 +1143,7 @@ describe('fleet benchmark aliases (SP-174)', () => {
     setBenchmarkProfilesPathForTests(DEFAULT_BENCHMARK_PROFILES_PATH);
 
     expect(resolveBenchmarkModelId('claude-opus-4')).toBe('claude-opus-4-5');
-    expect(resolveBenchmarkModelId('cursor/auto')).toBe('gpt-5.3-codex');
+    expect(resolveBenchmarkModelId('cursor/auto')).toBe('claude-opus-4-5');
     expect(resolveBenchmarkModelId('gemini-2.5-flash-preview')).toBe('gemini-2.5-flash');
     expect(resolveBenchmarkModelId('claude-opus-4-5')).toBe('claude-opus-4-5');
   });
@@ -1075,7 +1162,7 @@ describe('ingested fleet floors smoke (SP-180)', () => {
     setBenchmarkProfilesPathForTests(DEFAULT_BENCHMARK_PROFILES_PATH);
     const expected = expectedBenchmarkCaps('cursor/auto', CURSOR_AUTO_CAPS);
 
-    // cursor/auto aliases → gpt-5.3-codex row in config/benchmark-profiles.json
+    // cursor/auto aliases → claude-opus-4-5 row in config/benchmark-profiles.json
     const profile = mapPiModelToProfile(
       makeInput({ provider: 'cursor', id: 'cursor/auto' }),
     );
@@ -1087,6 +1174,6 @@ describe('ingested fleet floors smoke (SP-180)', () => {
     expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 4);
     expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 4);
     expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 4);
-    expect(resolveBenchmarkModelId('cursor/auto')).toBe('gpt-5.3-codex');
+    expect(resolveBenchmarkModelId('cursor/auto')).toBe('claude-opus-4-5');
   });
 });
