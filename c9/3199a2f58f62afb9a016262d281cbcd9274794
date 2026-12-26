@@ -1,0 +1,19 @@
+spine-tasks/SP-330-gpt6-gpt56-mapper-rules/worker-usage.json
+  s_761254328a6776::t_c21330317bd652 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c93199a2f58f62afb9a016262d281cbcd9274794",
+  "prompts": {},
+  "sessions": {
+    "s_761254328a6776": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-5c9ea960-7ffe-417e-903f-f8c7a688cb93",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
