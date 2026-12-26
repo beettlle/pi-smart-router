@@ -1,0 +1,19 @@
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/PROMPT.md
+  s_cc31a7601ec3c6::t_4df203e7fe15dd 57,90,104-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ad5fb93157003be27f2ce7ccf2a81d30e446a28f",
+  "prompts": {},
+  "sessions": {
+    "s_cc31a7601ec3c6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-80dc848a-9785-4fb6-bb96-9673cdc7aede",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
