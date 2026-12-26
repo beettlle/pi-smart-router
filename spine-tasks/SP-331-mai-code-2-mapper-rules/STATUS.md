@@ -34,9 +34,10 @@
 
 ## Discoveries
 
-- Preflight: all three MAI ids used UNKNOWN_DEFAULTS (0.6/0.65/0.6) with `pattern_default`.
-- GitNexus `mapPiModelToProfile` impact was UNKNOWN with zero resolved callers; text search corroborated test and extension callers. SP-330 GPT rules do not overlap `mai-*`.
-- Contract green: lint, typecheck, and both mapper test files passed (142 tests).
+- Preflight: `mai-code-2`, `mai-code-2-flash`, and `mai-code-1.1-flash` all resolve to UNKNOWN_DEFAULTS (`0.6/0.65/0.6`).
+- GitNexus impact on `mapPiModelToProfile`: HIGH risk, 89 direct callers/tests, no affected execution flows reported; implementation stays additive and scoped to MAI rules/tests.
+- The first Contract run exposed three stale SP-333 coverage assertions for retired `gpt-5` aliases. Removed those obsolete grounded-list entries/assertion from the in-scope coverage test; no benchmark rows changed.
+- Contract passed: lint, typecheck, and 129/129 tests across both mapper test files.
 
 ---
 
