@@ -1,0 +1,42 @@
+tests/unit/ingest-benchmark-profiles.test.ts
+  s_8ea3d96a565ba8::t_242cd12bdcb4c2 373-374
+  s_c8553da4050ebd::t_06a8a130d58f49 385,395-415
+scripts/ingest-benchmark-profiles.ts
+  s_8ea3d96a565ba8::t_d4a901d4d9d913 274
+  s_8ea3d96a565ba8::t_4c8dd237c39836 291-292
+  s_8ea3d96a565ba8::t_1f2d5a27286e51 214-218
+config/benchmark-profiles.json
+  s_e775b4ce1eb3b5::t_acc0ae8107c5a3 21,29,86,89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9bbe64aad161b60a20c1ed238eee87667ce3cbca",
+  "prompts": {},
+  "sessions": {
+    "s_8ea3d96a565ba8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-bec5bea6-7482-435c-a673-f2224ac67b2a",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_c8553da4050ebd": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a424236f-f30c-48b1-a97a-bcb6aa0e842a",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_e775b4ce1eb3b5": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a270e5-c741-700a-b098-2855972554b2",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
