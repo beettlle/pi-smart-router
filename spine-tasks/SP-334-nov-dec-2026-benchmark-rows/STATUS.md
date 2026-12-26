@@ -44,6 +44,7 @@
 
 ## Discoveries
 
+- 2026-12-26: first Wave 2 attempt implemented ingest rows, then contract failed because mapper tests still expected `pattern_default` for newly grounded ids. Packet amended to allow those test updates on retry.
 - SP-333 landed `terminal_bench_4` in `BENCHMARK_IDS`, tool-use weights, provenance, and fixtures; the K3.1 Pro TB4 row is 63.64 under the versioned key.
 - Published Vals Terminal-Bench 4.0 / LiveBench Coding 2026-12-16 rows (TB4 / coding): `gpt-6.3-astra` 68.69 / 88.6; `gpt-6.2-sol` 60.61 / 77.8; `gpt-6.1-terra` 49.49 / 77.7; `gpt-6-luna` 13.64 / 58.1; `claude-fable-5-2` 65.15 / 79.2; `claude-opus-5-5` 65.15 / 79.3; `claude-sonnet-5-5` 64.14 / 68.7; `gemini-4-carbon` 63.13 / 83.3; `gemini-4-neon` 61.62 / 79.0; `gemini-4-hydrogen` 54.04 / 68.6; `glm-5.4` 41.92 / 60.4. Sources: https://www.vals.ai/benchmarks/terminal-bench-4 and https://livebench.ai/data/20261216/table.csv.
 - Official BFCL V4 (`data_overall.csv`) and LiveCodeBench (`performances_generation.json`) contain none of the candidate ids; do not substitute third-party BFCL-V3 or estimated LiveCodeBench scores. LiveBench is the maintained coding-board supplement contemplated by #201 and supplies the otherwise-missing code_gen dimension without invented scores.
