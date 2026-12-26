@@ -1,0 +1,18 @@
+spine-tasks/SP-331-mai-code-2-mapper-rules/.reviews/0-20261226T043615.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-331-mai-code-2-mapper-rules/worker-usage.json
+  h_2a17159c706ba1 1-9
+spine-tasks/SP-336-models-yaml-example-refresh/worker-usage.json
+  h_2a17159c706ba1 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3eef061071f16b0993ddd7998b112f8c31b76e0d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
