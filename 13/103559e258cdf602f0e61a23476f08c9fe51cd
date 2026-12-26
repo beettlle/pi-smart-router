@@ -1,0 +1,14 @@
+spine-tasks/SP-336-models-yaml-example-refresh/STATUS.md
+  h_2a17159c706ba1 3-4,14,16,21,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "13103559e258cdf602f0e61a23476f08c9fe51cd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
