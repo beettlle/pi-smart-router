@@ -171,7 +171,7 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
     });
 
     expect(artifact.aliases?.['claude-opus-4']).toBe('claude-opus-4-5');
-    expect(artifact.aliases?.['cursor/auto']).toBe('gpt-5.3-codex');
+    expect(artifact.aliases?.['cursor/auto']).toBe('claude-opus-4-5');
     expect(artifact.aliases?.['gemini-2.5-flash-preview']).toBe('gemini-2.5-flash');
   });
 
@@ -330,7 +330,7 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
   });
 });
 
-describe('SP-333 Terminal-Bench 4 versioning and source freeze (#201)', () => {
+describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)', () => {
   it('keeps every legacy terminal_bench score intact and grounds TB4 separately', () => {
     expect(BENCHMARK_IDS).toContain('terminal_bench');
     expect(BENCHMARK_IDS).toContain('terminal_bench_4');
@@ -366,6 +366,70 @@ describe('SP-333 Terminal-Bench 4 versioning and source freeze (#201)', () => {
     expect(artifact.provenance.ingest_notes).toEqual([...DEFAULT_BENCHMARK_INGEST_NOTES]);
     expect(artifact.provenance.ingest_notes?.join(' ')).toMatch(/terminal_bench_4/);
     expect(artifact.provenance.ingest_notes?.join(' ')).toMatch(/swebench_verified is frozen/);
+  });
+
+  it('ships Copilot dotted Claude and OpenAI Codex aliases without retired gpt-5 aliases', () => {
+    const expectedAliases: Readonly<Record<string, string>> = {
+      'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
+      'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
+      'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
+      'github-copilot/claude-fable-5.2': 'claude-fable-5-2',
+      'openai-codex/gpt-5.3-codex': 'gpt-5.3-codex',
+      'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
+      'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
+      'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
+      'openai-codex/gpt-6-luna': 'gpt-6-luna',
+    };
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+
+    for (const [alias, target] of Object.entries(expectedAliases)) {
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[alias], alias).toBe(target);
+      expect(artifact.aliases?.[alias], alias).toBe(target);
+    }
+    for (const retired of ['gpt-5', 'github-copilot/gpt-5']) {
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[retired], retired).toBeUndefined();
+      expect(artifact.aliases?.[retired], retired).toBeUndefined();
+    }
+  });
+
+  it('keeps opaque fleet placeholders on an existing row, never a missing successor', () => {
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+    const groundedIds = new Set(artifact.models.map((model) => model.model_id));
+
+    for (const alias of [
+      'default',
+      'cursor/auto',
+      'composer-latest',
+      'composer-1',
+      'cursor/composer-latest',
+    ]) {
+      const target = DEFAULT_FLEET_BENCHMARK_ALIASES[alias];
+      expect(target, alias).toBe('claude-opus-4-5');
+      expect(groundedIds.has(target!), alias).toBe(true);
+      expect(artifact.aliases?.[alias], alias).toBe(target);
+    }
+  });
+
+  it('marks both MAI Code 2 registry forms ungrounded in defaults and artifact', () => {
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+
+    for (const id of [
+      'mai-code-2',
+      'mai-code-2-flash',
+      'github-copilot/mai-code-2',
+      'github-copilot/mai-code-2-flash',
+    ]) {
+      expect(DEFAULT_UNGROUNDED_FLEET_IDS, id).toContain(id);
+      expect(artifact.provenance.ungrounded_fleet_ids, id).toContain(id);
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[id], id).toBeUndefined();
+      expect(artifact.aliases?.[id], id).toBeUndefined();
+    }
   });
 });
 
@@ -667,7 +731,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
       BENCHMARK_SOURCE_URLS.swebench_verified,
     );
     expect(artifact.aliases?.['claude-opus-4']).toBe('claude-opus-4-5');
-    expect(artifact.aliases?.['cursor/auto']).toBe('gpt-5.3-codex');
+    expect(artifact.aliases?.['cursor/auto']).toBe('claude-opus-4-5');
 
     for (const benchmark of BENCHMARK_IDS) {
       const text = readFileSync(

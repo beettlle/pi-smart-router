@@ -191,7 +191,7 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   // OpenAI — frontier coding IDs → gpt-5.3-codex row
   'gpt-5.5': 'gpt-5.3-codex',
   'gpt-5.3': 'gpt-5.3-codex',
-  'gpt-5': 'gpt-5.3-codex',
+  // SP-333: retired `gpt-5` is deliberately not aliased to a different model.
   'gpt-5-codex': 'gpt-5.3-codex',
   // Gemini — flash family variants → gemini-2.5-flash row (SP-208 / #124)
   'gemini-2.5-flash-preview': 'gemini-2.5-flash',
@@ -211,18 +211,32 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'github-copilot/claude-sonnet-4.5': 'claude-sonnet-4-6',
   'github-copilot/claude-sonnet-4': 'claude-sonnet-4-6',
   'github-copilot/claude-3.5-sonnet': 'claude-sonnet-4-6',
-  // Copilot-exposed GPT → OpenAI row
-  'github-copilot/gpt-5': 'gpt-5.3-codex',
+  // SP-333 / #201: Copilot's dotted 5.x registry ids. Opus/Sonnet/Fable
+  // targets land in SP-334; Haiku remains on its existing grounded family row.
+  'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
+  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
+  'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
+  'github-copilot/claude-fable-5.2': 'claude-fable-5-2',
+  // Copilot-exposed GPT → OpenAI row; retired gpt-5 is intentionally absent.
   'github-copilot/gpt-5-codex': 'gpt-5.3-codex',
   // Copilot-exposed Gemini → Gemini row (NOT OpenAI)
   'github-copilot/gemini-2.5-flash': 'gemini-2.5-flash',
   'github-copilot/gemini-2.0-flash': 'gemini-2.5-flash',
-  // Cursor / opaque fleet placeholders → strongest grounded coding row
-  'cursor/auto': 'gpt-5.3-codex',
-  'composer-latest': 'gpt-5.3-codex',
-  'composer-1': 'gpt-5.3-codex',
-  'cursor/composer-latest': 'gpt-5.3-codex',
-  default: 'gpt-5.3-codex',
+  // OpenAI Codex registry ids → existing rows or the published-score rows
+  // explicitly scheduled in SP-334. No scores are invented by these aliases.
+  'openai-codex/gpt-5.3-codex': 'gpt-5.3-codex',
+  'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
+  'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
+  'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
+  'openai-codex/gpt-6-luna': 'gpt-6-luna',
+  // Cursor / opaque fleet placeholders → strongest existing all-dimension row.
+  // SP-333: gpt-5.3-codex is retired and its GPT-6 successor rows are SP-334;
+  // never retarget these opaque ids to a row that does not exist yet.
+  'cursor/auto': 'claude-opus-4-5',
+  'composer-latest': 'claude-opus-4-5',
+  'composer-1': 'claude-opus-4-5',
+  'cursor/composer-latest': 'claude-opus-4-5',
+  default: 'claude-opus-4-5',
   // SP-311 / #193 — scoped Claude 5.x fleet ids → closest grounded same-family
   // row (precedent: gpt-5.5 → gpt-5.3-codex). Public leaderboards carry no
   // Claude 5.x scores as of the 2026-11-01 scrape; aliasing to the newest
@@ -268,6 +282,8 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
  *   complete grounded row exists to alias onto.
  * - k3 / k3-256k: Terminal-Bench has public K3 results, but no public
  *   code_gen-capable source completes this artifact's capability vector.
+ * - mai-code-2 / mai-code-2-flash: no public Terminal-Bench, BFCL, or
+ *   LiveCodeBench score found (SP-333 / #201).
  */
 export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'claude-fable-5-1',
@@ -292,6 +308,10 @@ export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'kimi-coding/k3',
   'kimi-coding/k3-256k',
   'kimi-coding/kimi-k3',
+  'mai-code-2',
+  'mai-code-2-flash',
+  'github-copilot/mai-code-2',
+  'github-copilot/mai-code-2-flash',
 ];
 
 const fleetAliasesSchema = z.record(z.string().min(1), z.string().min(1));
