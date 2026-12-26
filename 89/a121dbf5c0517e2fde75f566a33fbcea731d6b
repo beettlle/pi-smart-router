@@ -1,0 +1,26 @@
+config/benchmark-profiles.json
+  h_2a17159c706ba1 8,14-17,265,267,277-280
+scripts/ingest-benchmark-profiles.ts
+  h_2a17159c706ba1 3-4,41-43,51-55,84,106,150-155,160-161,605,761-762,983
+scripts/lib/leaderboard-adapters/index.ts
+  h_2a17159c706ba1 31-32,43-47
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  h_2a17159c706ba1 3,22,24,29,48
+tests/fixtures/benchmark-leaderboards/recorded/terminal_bench_4.json
+  h_2a17159c706ba1 1-11
+tests/fixtures/benchmark-leaderboards/terminal_bench_4.json
+  h_2a17159c706ba1 1-8
+tests/unit/ingest-benchmark-profiles.test.ts
+  h_2a17159c706ba1 16,111,252,333-371,566,568,574,576,685,751,922,987
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "89a121dbf5c0517e2fde75f566a33fbcea731d6b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
