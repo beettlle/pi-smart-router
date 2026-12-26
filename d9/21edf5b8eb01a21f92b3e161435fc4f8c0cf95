@@ -1,0 +1,29 @@
+config/benchmark-profiles.json
+  s_36b9c9fe3b7abf::t_4343bd47ea1edd 11-12
+tests/fixtures/benchmark-leaderboards/recorded/bfcl.json
+  s_36b9c9fe3b7abf::t_412dae79267f6c 4
+tests/fixtures/benchmark-leaderboards/recorded/livecodebench.json
+  s_36b9c9fe3b7abf::t_c6cb94da9ec0e5 4
+tests/fixtures/benchmark-leaderboards/recorded/swe_marathon.json
+  s_36b9c9fe3b7abf::t_3c897067c1815c 4
+tests/fixtures/benchmark-leaderboards/recorded/swebench_verified.json
+  s_36b9c9fe3b7abf::t_165eecdf288bc7 4
+tests/fixtures/benchmark-leaderboards/recorded/terminal_bench.json
+  s_36b9c9fe3b7abf::t_3673053f3c16f1 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d921edf5b8eb01a21f92b3e161435fc4f8c0cf95",
+  "prompts": {},
+  "sessions": {
+    "s_36b9c9fe3b7abf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-8b0753d6-9922-4398-b1e7-4e170befac85",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
