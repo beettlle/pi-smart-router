@@ -1,6 +1,6 @@
 # SP-333: terminal_bench_4 key, aliases, ungrounded ids — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** In Progress
 **Last Updated:** 2026-12-26
 **Review Level:** 2
@@ -19,14 +19,14 @@
 ---
 
 ### Step 1: Versioned key
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Add terminal_bench_4 without rewriting terminal_bench rows
+- [x] Add terminal_bench_4 without rewriting terminal_bench rows
 
 ---
 
 ### Step 2: Aliases and ungrounded ids
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Update aliases
 - [ ] Add mai-code ungrounded ids
@@ -46,6 +46,8 @@
 - Retired-id aliases: `gpt-5` and `github-copilot/gpt-5` target `gpt-5.3-codex`. Other aliases targeting that still-grounded legacy row are `gpt-5.5`, `gpt-5.3`, `gpt-5-codex`, `github-copilot/gpt-5-codex`, `default`, `cursor/auto`, `cursor/composer-latest`, `composer-latest`, and `composer-1`.
 - GitNexus impact for `BENCHMARK_IDS`, `DEFAULT_FLEET_BENCHMARK_ALIASES`, and `DEFAULT_UNGROUNDED_FLEET_IDS` is `UNKNOWN` with zero resolved callers; text search confirmed ingest, adapter, artifact, test, and mapper consumers.
 - `tests/unit/pi-model-mapper-coverage.test.ts` still asserts the retired Copilot GPT-5 alias, but that file is outside this packet's File Scope. The required contract does not run that stale assertion; SP-330 owns that test file.
+- Adding a required `source_urls` enum key makes pre-SP-333 artifacts fail strict parsing; `loadBenchmarkProfilesFile` now backfills missing registered source URLs before parsing so re-ingest retains curated rows and operator settings. A CLI regression test simulates the legacy artifact.
+- Step 1 verification: `npm run typecheck`, `npx vitest run tests/unit/ingest-benchmark-profiles.test.ts` (48/48), and `npm run routing:verify-benchmark-profiles` passed.
 
 ---
 

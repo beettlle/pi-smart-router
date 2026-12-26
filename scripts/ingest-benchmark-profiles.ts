@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Benchmark capability profile ingest — SP-134 / SP-179 / SP-311, GitHub #75 / #100 / #193.
+ * Benchmark capability profile ingest — SP-134 / SP-179 / SP-311 / SP-333,
+ * GitHub #75 / #100 / #193 / #201.
  *
  * Modes:
  * 1. Fixtures (default, CI-safe) — checked-in leaderboard snapshots, no network.
@@ -37,6 +38,7 @@ export const BENCHMARK_IDS = [
   'swebench_verified',
   'swe_marathon',
   'terminal_bench',
+  'terminal_bench_4',
   'livecodebench',
   'bfcl',
 ] as const;
@@ -44,7 +46,11 @@ export const BENCHMARK_IDS = [
 export type BenchmarkId = (typeof BENCHMARK_IDS)[number];
 
 /** Benchmarks whose rows may carry representative tool-call snippets (SP-135). */
-export const TOOL_USE_BENCHMARK_IDS = ['terminal_bench', 'bfcl'] as const satisfies readonly BenchmarkId[];
+export const TOOL_USE_BENCHMARK_IDS = [
+  'terminal_bench',
+  'terminal_bench_4',
+  'bfcl',
+] as const satisfies readonly BenchmarkId[];
 
 export type ToolUseBenchmarkId = (typeof TOOL_USE_BENCHMARK_IDS)[number];
 
@@ -63,6 +69,16 @@ export const DEFAULT_RECORDED_LEADERBOARDS_DIR = resolve(
 export const DEFAULT_BENCHMARK_PROFILES_PATH = resolve('config', 'benchmark-profiles.json');
 
 /**
+ * Machine-readable ingest decisions retained in artifact provenance (SP-333 / #201).
+ * SWE-bench Verified remains useful for existing rows, but it is frozen as a source
+ * for new-model grounding: the board has not added entries since 2026-02-26.
+ */
+export const DEFAULT_BENCHMARK_PROVENANCE_NOTES = [
+  'terminal_bench keeps legacy unversioned rows; Terminal-Bench 4.0/4.1 scores belong only to terminal_bench_4.',
+  'swebench_verified is frozen for new-model grounding (no new entries since 2026-02-26); never synthesize missing rows or substitute an ungrounded board.',
+] as const;
+
+/**
  * Human-facing provenance URLs (HTML docs / leaderboard pages).
  * Distinct from machine-readable live fetch endpoints on adapters (`liveFetchUrl`).
  * Artifact provenance and fixture `source_url` fields use these values.
@@ -73,6 +89,9 @@ export const BENCHMARK_SOURCE_URLS: Readonly<Record<BenchmarkId, string>> = {
   // until the official leaderboard carries a third-party row for this model.
   swe_marathon: 'https://www.kimi.ai/blog/kimi-k3-1-pro',
   terminal_bench: 'https://www.tbench.ai/leaderboard',
+  // Versioned key: 4.x shares no tasks with the legacy board and must not be
+  // written into terminal_bench. The Vals AI page identifies the 4.0 harness.
+  terminal_bench_4: 'https://www.vals.ai/benchmarks/terminal-bench-4',
   livecodebench: 'https://livecodebench.github.io/leaderboard.html',
   bfcl: 'https://gorilla.cs.berkeley.edu/leaderboard.html',
 };
@@ -94,6 +113,7 @@ export const BENCHMARK_CAPABILITY_WEIGHTS: Readonly<
   swebench_verified: { reasoning: 1, code_gen: 0.5 },
   swe_marathon: { reasoning: 1, code_gen: 1 },
   terminal_bench: { tool_use: 1, reasoning: 0.3 },
+  terminal_bench_4: { tool_use: 1, reasoning: 0.3 },
   livecodebench: { code_gen: 1 },
   bfcl: { tool_use: 1 },
 };
@@ -141,6 +161,8 @@ const provenanceSchema = z.object({
   source_urls: z.record(z.enum(BENCHMARK_IDS), z.string().url()),
   scrape_date: z.string().regex(ISO_DATE_PATTERN),
   catalog_freeze_date: z.string().regex(ISO_DATE_PATTERN),
+  /** Versioning and source-freeze decisions (SP-333 / #201). */
+  notes: z.array(z.string().min(1)).optional(),
   /** Scoped fleet ids deliberately left on pattern defaults (SP-311 / #193). */
   ungrounded_fleet_ids: z.array(z.string().min(1)).optional(),
 });
@@ -325,6 +347,8 @@ export interface IngestBenchmarkProfilesOptions {
   readonly aliases?: Readonly<Record<string, string>>;
   /** Scoped fleet ids documented as ungrounded in provenance (SP-311 / #193). */
   readonly ungroundedFleetIds?: readonly string[];
+  /** Ingest decisions documented in artifact provenance (SP-333 / #201). */
+  readonly provenanceNotes?: readonly string[];
   readonly onSkippedToolCallEntry?: (entry: SkippedToolCallEntry) => void;
 }
 
@@ -577,6 +601,9 @@ export function aggregateBenchmarkProfiles(
   const ungroundedFleetIds = [
     ...new Set(options.ungroundedFleetIds ?? DEFAULT_UNGROUNDED_FLEET_IDS),
   ].sort();
+  const provenanceNotes = [
+    ...new Set(options.provenanceNotes ?? DEFAULT_BENCHMARK_PROVENANCE_NOTES),
+  ];
 
   const artifact: BenchmarkProfilesArtifact = {
     version: BENCHMARK_PROFILES_VERSION,
@@ -584,6 +611,7 @@ export function aggregateBenchmarkProfiles(
       source_urls: { ...BENCHMARK_SOURCE_URLS },
       scrape_date: scrapeDate,
       catalog_freeze_date: catalogFreezeDate,
+      ...(provenanceNotes.length > 0 ? { notes: provenanceNotes } : {}),
       ...(ungroundedFleetIds.length > 0 ? { ungrounded_fleet_ids: ungroundedFleetIds } : {}),
     },
     aliases,
@@ -601,7 +629,24 @@ export function loadBenchmarkProfilesFile(
     return undefined;
   }
   try {
-    return parseBenchmarkProfilesArtifact(JSON.parse(readFileSync(filePath, 'utf8')));
+    const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
+    // A newly registered benchmark must not make the previous artifact unreadable:
+    // re-ingest still needs its curated rows, aliases, and provenance. Fill only
+    // missing source URLs from the registry; normal parsing remains strict.
+    if (typeof parsed === 'object' && parsed !== null) {
+      const candidate = parsed as {
+        provenance?: { source_urls?: Record<string, unknown> };
+      };
+      const sourceUrls = candidate.provenance?.source_urls;
+      if (sourceUrls !== undefined) {
+        for (const benchmark of BENCHMARK_IDS) {
+          if (sourceUrls[benchmark] === undefined) {
+            sourceUrls[benchmark] = BENCHMARK_SOURCE_URLS[benchmark];
+          }
+        }
+      }
+    }
+    return parseBenchmarkProfilesArtifact(parsed);
   } catch {
     return undefined;
   }
@@ -741,6 +786,8 @@ export function buildUsageText(): string {
     'file is left unchanged.',
     'provenance.ungrounded_fleet_ids documents scoped fleet ids intentionally kept on',
     'SP-310 pattern defaults (SP-311 / #193).',
+    'provenance.notes records the Terminal-Bench version split and SWE-bench Verified',
+    'freeze for new-model grounding (SP-333 / #201).',
   ].join('\n');
 }
 
@@ -904,6 +951,7 @@ export async function runIngestCli(
   const existingArtifact = loadBenchmarkProfilesFile(parsed.outputPath);
   const preservedAliases = existingArtifact?.aliases;
   const preservedUngrounded = existingArtifact?.provenance.ungrounded_fleet_ids;
+  const preservedProvenanceNotes = existingArtifact?.provenance.notes;
   const ingestOptions: IngestBenchmarkProfilesOptions = {
     ...(parsed.catalogFreezeDate !== undefined
       ? { catalogFreezeDate: parsed.catalogFreezeDate }
@@ -914,6 +962,12 @@ export async function runIngestCli(
     aliases: { ...DEFAULT_FLEET_BENCHMARK_ALIASES, ...(preservedAliases ?? {}) },
     ungroundedFleetIds: [
       ...new Set([...DEFAULT_UNGROUNDED_FLEET_IDS, ...(preservedUngrounded ?? [])]),
+    ],
+    provenanceNotes: [
+      ...new Set([
+        ...DEFAULT_BENCHMARK_PROVENANCE_NOTES,
+        ...(preservedProvenanceNotes ?? []),
+      ]),
     ],
   };
 
@@ -959,7 +1013,7 @@ export async function runIngestCli(
     `  catalog_freeze_date=${artifact.provenance.catalog_freeze_date}, scrape_date=${artifact.provenance.scrape_date}`,
   );
   console.error(
-    '  tool-call validation: Switchcraft-style AST checks on optional tool_call_snippet for terminal_bench/bfcl rows',
+    '  tool-call validation: Switchcraft-style AST checks on optional tool_call_snippet for terminal_bench/terminal_bench_4/bfcl rows',
   );
   console.error(
     '  fleet aliases: seed defaults merged under operator-preserved aliases (SP-174 / SP-311)',

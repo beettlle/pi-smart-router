@@ -13,6 +13,7 @@ import {
   BenchmarkIngestError,
   buildUsageText,
   DEFAULT_BENCHMARK_FIXTURES_DIR,
+  DEFAULT_BENCHMARK_PROVENANCE_NOTES,
   DEFAULT_FLEET_BENCHMARK_ALIASES,
   DEFAULT_RECORDED_LEADERBOARDS_DIR,
   DEFAULT_UNGROUNDED_FLEET_IDS,
@@ -68,6 +69,10 @@ function fullFixtureSet(): BenchmarkLeaderboardFixture[] {
       models.map((model_id, index) => ({ model_id, score: 70 + index })),
     ),
     fixture(
+      'terminal_bench_4',
+      models.map((model_id, index) => ({ model_id, score: 60 + index })),
+    ),
+    fixture(
       'livecodebench',
       models.map((model_id, index) => ({ model_id, score: 75 + index })),
     ),
@@ -107,6 +112,8 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
     expect(artifact.provenance.catalog_freeze_date).toBe('2026-07-09');
     expect(artifact.provenance.scrape_date).toBe('2026-07-09');
     expect(artifact.provenance.source_urls.swebench_verified).toContain('swebench.com');
+    expect(artifact.provenance.source_urls.terminal_bench_4).toContain('terminal-bench-4');
+    expect(artifact.provenance.notes).toEqual(DEFAULT_BENCHMARK_PROVENANCE_NOTES);
     expect(artifact.models).toHaveLength(2);
 
     const opus = artifact.models.find((row) => row.model_id === 'claude-opus-4-5');
@@ -115,6 +122,8 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
     expect(opus!.capabilities.code_gen).toBeGreaterThan(0);
     expect(opus!.capabilities.tool_use).toBeGreaterThan(0);
     expect(opus!.benchmark_sources.swebench_verified?.normalized).toBeCloseTo(0.8);
+    expect(opus!.benchmark_sources.terminal_bench?.normalized).toBeCloseTo(0.7);
+    expect(opus!.benchmark_sources.terminal_bench_4?.normalized).toBeCloseTo(0.6);
     expect(opus!.benchmark_sources.bfcl?.normalized).toBeCloseTo(0.85);
   });
 
@@ -142,6 +151,9 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
       ...(parsed.aliases !== undefined ? { aliases: parsed.aliases } : {}),
       ...(parsed.provenance.ungrounded_fleet_ids !== undefined
         ? { ungroundedFleetIds: parsed.provenance.ungrounded_fleet_ids }
+        : {}),
+      ...(parsed.provenance.notes !== undefined
+        ? { provenanceNotes: parsed.provenance.notes }
         : {}),
     };
     const fixtureArtifact = ingestBenchmarkProfilesFromDir(
@@ -247,6 +259,7 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
 
   it('identifies tool-use benchmarks for AST validation', () => {
     expect(isToolUseBenchmark('terminal_bench')).toBe(true);
+    expect(isToolUseBenchmark('terminal_bench_4')).toBe(true);
     expect(isToolUseBenchmark('bfcl')).toBe(true);
     expect(isToolUseBenchmark('swebench_verified')).toBe(false);
   });
@@ -471,7 +484,11 @@ describe('SP-311 scoped fleet grounding (#193)', () => {
         catalogFreezeDate: '2026-07-09',
         aliases: { 'my-fleet-id': 'claude-opus-4-5' },
       });
-      writeFileSync(outputPath, serializeBenchmarkProfilesArtifact(existing), 'utf8');
+      const legacy = JSON.parse(serializeBenchmarkProfilesArtifact(existing));
+      // Simulate a pre-SP-333 artifact: new source keys must not prevent
+      // re-ingest from preserving operator aliases and curated rows.
+      delete legacy.provenance.source_urls.terminal_bench_4;
+      writeFileSync(outputPath, JSON.stringify(legacy), 'utf8');
 
       await runIngestCli([
         '--output',
@@ -521,16 +538,18 @@ describe('SP-316 Kimi K3.1 Pro grounding (#197)', () => {
     const row = artifact.models.find((model) => model.model_id === 'k3.1-pro');
 
     expect(row).toBeDefined();
-    // Official Terminal-Bench 4.0 (2026-10-24), preferred over Moonshot's 65.7.
+    // Official legacy Terminal-Bench score remains under the unversioned key.
     expect(row!.benchmark_sources.terminal_bench?.raw_score).toBe(59.7);
+    // Vals AI Terminal-Bench 4.0 (2026-12-09), Mini-SWE-agent avg@3.
+    expect(row!.benchmark_sources.terminal_bench_4?.raw_score).toBe(63.64);
     // Moonshot announcement, Claude Code harness; no third-party row was available.
     expect(row!.benchmark_sources.swe_marathon?.raw_score).toBe(51.7);
     expect(row!.benchmark_sources.swebench_verified).toBeUndefined();
     expect(row!.benchmark_sources.livecodebench).toBeUndefined();
     expect(row!.benchmark_sources.bfcl).toBeUndefined();
-    expect(row!.capabilities.reasoning).toBeCloseTo((0.597 + 0.517) / 2, 10);
+    expect(row!.capabilities.reasoning).toBe(0.5835);
     expect(row!.capabilities.code_gen).toBeCloseTo(0.517, 10);
-    expect(row!.capabilities.tool_use).toBeCloseTo(0.597, 10);
+    expect(row!.capabilities.tool_use).toBe(0.6167);
 
     const sweMarathonFixture = parseBenchmarkLeaderboardFixture(
       readFileSync(join(DEFAULT_BENCHMARK_FIXTURES_DIR, 'swe_marathon.json'), 'utf8'),
@@ -538,6 +557,9 @@ describe('SP-316 Kimi K3.1 Pro grounding (#197)', () => {
     );
     expect(sweMarathonFixture.source_url).toBe('https://www.kimi.ai/blog/kimi-k3-1-pro');
     expect(artifact.provenance.source_urls.swe_marathon).toBe(sweMarathonFixture.source_url);
+    expect(artifact.provenance.source_urls.terminal_bench_4).toBe(
+      'https://www.vals.ai/benchmarks/terminal-bench-4',
+    );
   });
 
   it.each(k31Aliases)('resolves K3.1 Pro alias %s to the canonical row', (alias) => {
@@ -639,7 +661,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
     }
   });
 
-  it('registry has four native adapters plus the curated SWE-Marathon mirror', () => {
+  it('registry has four native adapters plus the curated versioned mirrors', () => {
     expect(Object.keys(LEADERBOARD_ADAPTERS).sort()).toEqual([...BENCHMARK_IDS].sort());
     expect(getDefaultLiveFetchUrls()).toEqual({
       swebench_verified:
@@ -705,6 +727,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
         'swe_marathon.json',
         'swebench_verified.json',
         'terminal_bench.json',
+        'terminal_bench_4.json',
       ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -875,6 +898,7 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
         'swe_marathon.json',
         'swebench_verified.json',
         'terminal_bench.json',
+        'terminal_bench_4.json',
       ]);
       const recorded = parseBenchmarkLeaderboardFixture(
         readFileSync(join(recordDir, 'swebench_verified.json'), 'utf8'),
@@ -939,7 +963,9 @@ describe('ingest-benchmark-profiles live/recorded (SP-179 / SP-181)', () => {
       expect(byId.livecodebench?.fixture.entries.length).toBeGreaterThan(0);
 
       writeRecordedLeaderboardSnapshots(result.fixtures, recordDir);
-      expect(readdirSync(recordDir).filter((n) => n.endsWith('.json'))).toHaveLength(5);
+      expect(readdirSync(recordDir).filter((n) => n.endsWith('.json'))).toHaveLength(
+        BENCHMARK_IDS.length,
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
