@@ -1,8 +1,8 @@
 # SP-334: Nov–Dec 2026 benchmark rows and artifact regenerate — Status
 
-**Current Step:** 0
-**Status:** Not Started
-**Last Updated:** 2026-12-25
+**Current Step:** 1
+**Status:** In Progress
+**Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm terminal_bench_4 key exists
-- [ ] List published vs ungrounded candidate ids
+- [x] Confirm terminal_bench_4 key exists
+- [x] List published vs ungrounded candidate ids
 
 ---
 
 ### Step 1: Rows and fixtures
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Add published-score rows only
 - [ ] Update ungrounded list
@@ -43,7 +43,11 @@
 
 ## Discoveries
 
-- (none yet)
+- SP-333 landed `terminal_bench_4` in `BENCHMARK_IDS`, tool-use weights, provenance, and fixtures; the K3.1 Pro TB4 row is 63.64 under the versioned key.
+- Published Vals Terminal-Bench 4.0 / LiveBench Coding 2026-12-16 rows (TB4 / coding): `gpt-6.3-astra` 68.69 / 88.6; `gpt-6.2-sol` 60.61 / 77.8; `gpt-6.1-terra` 49.49 / 77.7; `gpt-6-luna` 13.64 / 58.1; `claude-fable-5-2` 65.15 / 79.2; `claude-opus-5-5` 65.15 / 79.3; `claude-sonnet-5-5` 64.14 / 68.7; `gemini-4-carbon` 63.13 / 83.3; `gemini-4-neon` 61.62 / 79.0; `gemini-4-hydrogen` 54.04 / 68.6; `glm-5.4` 41.92 / 60.4. Sources: https://www.vals.ai/benchmarks/terminal-bench-4 and https://livebench.ai/data/20261216/table.csv.
+- Official BFCL V4 (`data_overall.csv`) and LiveCodeBench (`performances_generation.json`) contain none of the candidate ids; do not substitute third-party BFCL-V3 or estimated LiveCodeBench scores. LiveBench is the maintained coding-board supplement contemplated by #201 and supplies the otherwise-missing code_gen dimension without invented scores.
+- `mai-code-2` / `mai-code-2-flash` have no public Terminal-Bench, BFCL, or LiveCodeBench score and remain ungrounded. `claude-fable-5-1`, Gemini 3.1/rolling flash ids, K3 ids, and retired/out-of-scope `gemini-4-argon` also remain on the existing ungrounded list.
+- Pre-edit GitNexus impact: `withBenchmarkCapabilities` LOW (direct caller `mapPiModelToProfile`); `computeFamilyCohortMax` LOW (7 upstream symbols across Config/Unit, including `loadBenchmarkProfilesCache`, `lookupBenchmarkRow`, `withBenchmarkCapabilities`). `mapPiModelToProfile` returned UNKNOWN with zero resolved callers, so text search confirmed its broad test/runtime use; no mapper source edits are planned.
 
 ---
 
