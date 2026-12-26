@@ -153,11 +153,24 @@ describe('mapPiModelToProfile', () => {
       expect(profile.capability_source).toBe('pattern_default');
     });
 
-    it('maps gpt-5.6-luna to frontier tier (B: id with suffix)', () => {
+    it.each(['gpt-5.6-luna', 'gpt-5.6-terra'])(
+      'maps %s to economical tier ahead of the GPT-5.5+ frontier rule (SP-330)',
+      (id) => {
+        const profile = mapPiModelToProfile(makeInput({ provider: 'openai', id }));
+
+        expect(profile.tier).toBe('economical-cloud');
+        expect(profile.capabilities).toEqual(ECONOMICAL_CAPS);
+        expect(profile.capability_source).toBe('pattern_default');
+      },
+    );
+
+    it('maps gpt-5.6-sol to frontier tier', () => {
       const profile = mapPiModelToProfile(
-        makeInput({ provider: 'openai', id: 'gpt-5.6-luna' }),
+        makeInput({ provider: 'openai', id: 'gpt-5.6-sol' }),
       );
+
       expect(profile.tier).toBe('frontier-cloud');
+      expect(profile.capabilities).toEqual(FRONTIER_CAPS);
     });
 
     it('maps gpt-5.7 to frontier tier (B: forward-compatible)', () => {
@@ -165,6 +178,85 @@ describe('mapPiModelToProfile', () => {
         makeInput({ provider: 'openai', id: 'gpt-5.7' }),
       );
       expect(profile.tier).toBe('frontier-cloud');
+    });
+
+    it.each(['gpt-5.4-nano', 'gpt-4o-nano', 'gpt-6-nano', 'gpt-6.2-nano'])(
+      'maps %s to economical defaults (SP-330)',
+      (id) => {
+        const profile = mapPiModelToProfile(makeInput({ provider: 'openai', id }));
+
+        expect(profile.tier).toBe('economical-cloud');
+        expect(profile.capabilities).toEqual(ECONOMICAL_CAPS);
+      },
+    );
+
+    describe('GPT-6+ generation rules (SP-330 / #202)', () => {
+      it.each([
+        { id: 'gpt-6-astra', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
+        { id: 'gpt-7-astra', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
+        { id: 'gpt-6-terra', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+        { id: 'gpt-6.2-terra', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+        { id: 'gpt-6-luna', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+        { id: 'gpt-10-luna', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+      ] as const)('maps $id to $tier with generation-aware defaults', (testCase) => {
+        const profile = mapPiModelToProfile(
+          makeInput({ provider: 'openai', id: testCase.id }),
+        );
+
+        expect(profile.tier).toBe(testCase.tier);
+        expect(profile.capabilities).toEqual(testCase.capabilities);
+        expect(profile.capability_source).toBe('pattern_default');
+      });
+
+      it('maps gpt-6.2-sol to frontier as OpenAI\'s recommended default', () => {
+        const profile = mapPiModelToProfile(
+          makeInput({ provider: 'openai', id: 'gpt-6.2-sol' }),
+        );
+
+        expect(profile.tier).toBe('frontier-cloud');
+        expect(profile.capabilities).toEqual(FRONTIER_CAPS);
+      });
+
+      it.each(['gpt-6', 'gpt-6.2', 'gpt-6-quantum'])(
+        'maps unsuffixed or unknown-suffix id %s to frontier, not UNKNOWN_DEFAULTS',
+        (id) => {
+          const profile = mapPiModelToProfile(makeInput({ provider: 'openai', id }));
+
+          expect(profile.tier).toBe('frontier-cloud');
+          expect(profile.capabilities).toEqual(FRONTIER_CAPS);
+        },
+      );
+
+      it.each([
+        { id: 'gpt-6-astra-cyber', baseId: 'gpt-6-astra' },
+        { id: 'gpt-6-sol-healthcare', baseId: 'gpt-6-sol' },
+        { id: 'gpt-6-terra-cyber', baseId: 'gpt-6-terra' },
+        { id: 'gpt-6-luna-healthcare', baseId: 'gpt-6-luna' },
+        { id: 'gpt-5.6-sol-cyber', baseId: 'gpt-5.6-sol' },
+        { id: 'gpt-5.6-luna-healthcare', baseId: 'gpt-5.6-luna' },
+      ])('maps $id to the same tier and capabilities as $baseId', ({ id, baseId }) => {
+        const variant = mapPiModelToProfile(makeInput({ provider: 'openai', id }));
+        const base = mapPiModelToProfile(makeInput({ provider: 'openai', id: baseId }));
+
+        expect(variant.tier).toBe(base.tier);
+        expect(variant.capabilities).toEqual(base.capabilities);
+      });
+
+      it.each([
+        { id: 'openai/gpt-6-astra', tier: 'frontier-cloud' },
+        { id: 'openai-codex/gpt-6.2-sol', tier: 'frontier-cloud' },
+        { id: 'github-copilot/gpt-6-terra', tier: 'economical-cloud' },
+        { id: 'azure/gpt-6-luna', tier: 'economical-cloud' },
+        { id: 'openai.gpt-6.2-sol', tier: 'frontier-cloud' },
+        { id: 'us.openai.gpt-6.2-terra', tier: 'economical-cloud' },
+      ] as const)('maps prefixed or Bedrock-style id $id to $tier', ({ id, tier }) => {
+        const profile = mapPiModelToProfile(makeInput({ provider: 'openai', id }));
+
+        expect(profile.tier).toBe(tier);
+        expect(profile.capabilities).toEqual(
+          tier === 'frontier-cloud' ? FRONTIER_CAPS : ECONOMICAL_CAPS,
+        );
+      });
     });
   });
 
@@ -651,7 +743,7 @@ describe('mapPiModelToProfile', () => {
         expect(profile.pricing.fallback_cost_per_1m).toBe(fallbackCost);
         expect(profile.pi_registry_limits).toEqual({
           max_input_tokens: maxInputTokens,
-          max_output_tokens: 131_072,
+          max_output_tokens: model.maxTokens,
         });
       },
     );
