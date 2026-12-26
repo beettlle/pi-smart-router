@@ -7,7 +7,7 @@
 # Regenerate the artifact with: npm run routing:ingest-benchmarks
 
 models:
-  - id: local-gemma-4-7b
+  - id: local-gemma-4-31b-it
     tier: zero-tier
     provider: lmstudio
     endpoint: http://localhost:1234/v1
@@ -23,10 +23,10 @@ models:
       registry_key: local/free
       fallback_cost_per_1m: 0.0
     limits:
-      max_input_tokens: 32768
-      max_output_tokens: 4096
+      max_input_tokens: 262144
+      max_output_tokens: 32768
 
-  - id: claude-3.5-haiku
+  - id: claude-haiku-5-5
     tier: economical-cloud
     provider: anthropic
     capabilities:
@@ -38,15 +38,15 @@ models:
       verbosity_factor: 0.95
       cache_friendly: true
     pricing:
-      registry_key: anthropic/claude-3-5-haiku
-      fallback_cost_per_1m: 0.8
+      registry_key: anthropic/claude-haiku-5-5
+      fallback_cost_per_1m: 0.1
     limits:
-      max_input_tokens: 200000
-      max_output_tokens: 8192
+      max_input_tokens: 1000000
+      max_output_tokens: 128000
 
-  - id: claude-3.5-sonnet
+  - id: gpt-6-sol
     tier: frontier-cloud
-    provider: anthropic
+    provider: openai
     capabilities:
       reasoning: 0.95
       code_gen: 0.95
@@ -56,8 +56,26 @@ models:
       verbosity_factor: 1.2
       cache_friendly: true
     pricing:
-      registry_key: anthropic/claude-3-5-sonnet
-      fallback_cost_per_1m: 3.0
+      registry_key: openai/gpt-6-sol
+      fallback_cost_per_1m: 2.0
     limits:
-      max_input_tokens: 200000
-      max_output_tokens: 8192
+      max_input_tokens: 272000
+      max_output_tokens: 128000
+
+  - id: gemini-4-carbon
+    tier: frontier-cloud
+    provider: google
+    capabilities:
+      reasoning: 0.97
+      code_gen: 0.96
+      tool_use: 0.95
+    performance:
+      latency_p50_ms: 500
+      verbosity_factor: 1.15
+      cache_friendly: true
+    pricing:
+      registry_key: google/gemini-4-carbon
+      fallback_cost_per_1m: 4.0
+    limits:
+      max_input_tokens: 1048576
+      max_output_tokens: 65536

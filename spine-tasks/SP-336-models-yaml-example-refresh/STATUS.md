@@ -1,6 +1,6 @@
 # SP-336: refresh config/models.yaml.example current ids — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 0
@@ -18,14 +18,14 @@
 ---
 
 ### Step 1: Refresh example ids
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Replace stale ids; keep one model per required tier
+- [x] Replace stale ids; keep one model per required tier
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Run Contract testCommand
 
@@ -39,5 +39,5 @@
 
 ## Completion Criteria
 
-- [ ] config/models.yaml.example lists current ids and all three tiers
+- [x] config/models.yaml.example lists current ids and all three tiers
 - [ ] Contract green
