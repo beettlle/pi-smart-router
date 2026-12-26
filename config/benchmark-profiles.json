@@ -8,8 +8,8 @@
       "livecodebench": "https://livecodebench.github.io/leaderboard.html",
       "bfcl": "https://gorilla.cs.berkeley.edu/leaderboard.html"
     },
-    "scrape_date": "2026-12-25",
-    "catalog_freeze_date": "2026-12-25",
+    "scrape_date": "2026-12-26",
+    "catalog_freeze_date": "2026-12-26",
     "ungrounded_fleet_ids": [
       "anthropic/claude-fable-5-1",
       "claude-fable-5-1",
