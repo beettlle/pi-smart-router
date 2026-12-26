@@ -478,6 +478,9 @@ const MODEL_PATTERN_RULES: readonly ModelPatternRule[] = [
   // is frontier. Placed after the flash/lite rules so gemini-4-flash and
   // gemini-4-lite stay economical.
   { pattern: /gemini[-_.]?(?:[4-9]|\d{2,})/i, defaults: FRONTIER_DEFAULTS },
+  // SP-332 / #203: cloud-hosted Gemma open-weight models are economical.
+  // LOCAL_PROVIDERS short-circuits first, so lmstudio/ollama stay zero-tier.
+  { pattern: /^gemma[-_.]/i, defaults: ECONOMICAL_DEFAULTS },
   // Peak-pricing vendor families (SP-244 / #165) — recognize Z.ai GLM and
   // DeepSeek ids explicitly instead of UNKNOWN_DEFAULTS so the peak/off-peak
   // adapters (SP-243) pair with sensible economical-tier capability defaults.

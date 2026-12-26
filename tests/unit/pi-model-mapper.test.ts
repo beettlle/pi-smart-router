@@ -299,6 +299,69 @@ describe('mapPiModelToProfile', () => {
 
       expect(profile.tier).toBe('frontier-cloud');
     });
+
+    it('keeps gemini-3.5-flash-lite economical', () => {
+      const profile = mapPiModelToProfile(
+        makeInput({ provider: 'google-ai-ultra', id: 'gemini-3.5-flash-lite' }),
+      );
+
+      expect(profile.tier).toBe('economical-cloud');
+      expect(profile.capabilities).toEqual(ECONOMICAL_CAPS);
+      expect(profile.capability_source).toBe('pattern_default');
+    });
+  });
+
+  describe('Gemini 4 frontier variants (SP-332 / #203)', () => {
+    it.each(['google', 'github-copilot', 'google-ai-ultra'] as const)(
+      'maps %s-prefixed Carbon, Neon, and Hydrogen to frontier; Hydrogen stays frontier by operator decision',
+      (provider) => {
+        // Operator decision (2026-12-25): no economical Hydrogen rule. SP-334
+        // benchmark grounding will differentiate Hydrogen below Neon and Carbon.
+        for (const modelId of [
+          'gemini-4-carbon',
+          'gemini-4-neon',
+          'gemini-4-hydrogen',
+        ] as const) {
+          const profile = mapPiModelToProfile(
+            makeInput({ provider, id: `${provider}/${modelId}` }),
+          );
+
+          expect(profile.tier, `${provider}/${modelId}`).toBe('frontier-cloud');
+          expect(profile.capabilities, `${provider}/${modelId}`).toEqual(FRONTIER_CAPS);
+          expect(profile.capability_source, `${provider}/${modelId}`).toBe('pattern_default');
+        }
+      },
+    );
+  });
+
+  describe('cloud-hosted Gemma family (SP-332 / #203)', () => {
+    it.each(['google', 'nvidia', 'huggingface', 'custom-cloud'] as const)(
+      'maps gemma-4-31b-it on cloud provider %s to economical pattern defaults',
+      (provider) => {
+        const profile = mapPiModelToProfile(
+          makeInput({ provider, id: 'gemma-4-31b-it' }),
+        );
+
+        expect(profile.tier).toBe('economical-cloud');
+        expect(profile.capabilities).toEqual(ECONOMICAL_CAPS);
+        expect(profile.capability_source).toBe('pattern_default');
+        expect(profile.pricing.fallback_cost_per_1m).toBe(0.8);
+      },
+    );
+
+    it.each(['lmstudio', 'ollama'] as const)(
+      'keeps gemma-4-31b-it on local provider %s at zero-tier',
+      (provider) => {
+        const profile = mapPiModelToProfile(
+          makeInput({ provider, id: 'gemma-4-31b-it' }),
+        );
+
+        expect(profile.tier).toBe('zero-tier');
+        expect(profile.capabilities).toEqual({ reasoning: 0.3, code_gen: 0.6, tool_use: 0.1 });
+        expect(profile.pricing.fallback_cost_per_1m).toBe(0);
+        expect(profile.endpoint).toBe('http://localhost:1234/v1');
+      },
+    );
   });
 
   describe('SP-310 scoped fleet family rules (#193)', () => {
