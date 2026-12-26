@@ -23,7 +23,6 @@ export const PRIMARY_DOGFOOD_FLEET_IDS: readonly string[] = [
   'gpt-5.3-codex',
   'gpt-5.5',
   'gpt-5.3',
-  'gpt-5',
   'gpt-5-codex',
   'gemini-2.5-flash',
   'gemini-2.5-flash-preview',
@@ -93,7 +92,6 @@ export const MULTI_FLEET_DOGFOOD_IDS: readonly string[] = [
   // GitHub Copilot — resolved per underlying provider family
   'github-copilot/claude-sonnet-4.5',
   'github-copilot/claude-3.5-sonnet',
-  'github-copilot/gpt-5',
   'github-copilot/gpt-5-codex',
   'github-copilot/gemini-2.5-flash',
   'github-copilot/gemini-2.0-flash',
@@ -164,7 +162,6 @@ describe('multi-fleet capability coverage (SP-208 / #124)', () => {
     expect(resolveBenchmarkModelId('github-copilot/claude-sonnet-4.5')).toBe('claude-sonnet-4-6');
     expect(resolveBenchmarkModelId('github-copilot/claude-3.5-sonnet')).toBe('claude-sonnet-4-6');
     // Copilot-exposed GPT → OpenAI fixture row
-    expect(resolveBenchmarkModelId('github-copilot/gpt-5')).toBe('gpt-5.3-codex');
     expect(resolveBenchmarkModelId('github-copilot/gpt-5-codex')).toBe('gpt-5.3-codex');
     // Copilot-exposed Gemini → Gemini fixture row (NOT OpenAI gpt-5.3-codex)
     expect(resolveBenchmarkModelId('github-copilot/gemini-2.5-flash')).toBe('gemini-2.5-flash');
