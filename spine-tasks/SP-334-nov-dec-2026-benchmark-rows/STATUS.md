@@ -38,12 +38,13 @@
 
 - [ ] Run Contract testCommand
 - [ ] Run routing:verify-calibration --skip-embed
+- [ ] Update mapper tests for newly grounded ids
 
 ---
 
 ## Discoveries
 
-- (none yet)
+- 2026-12-26: first Wave 2 attempt implemented ingest rows, then contract failed because mapper tests still expected `pattern_default` for newly grounded ids. Packet amended to allow those test updates on retry.
 
 ---
 
