@@ -62,6 +62,10 @@
 - Contract-retry amendment: Copilot Opus/Sonnet 5.5 aliases now point directly to existing `claude-opus-4-5` / `claude-sonnet-4-6` rows; Fable 5.2 ids are explicitly ungrounded. Direct-target audit found no missing alias rows except the four permitted SP-334 OpenAI Codex self-aliases and no alias/ungrounded overlap. Targeted ingest tests passed (53 tests).
 - Contract-retry amendment Contract verification passed: `npm run lint && npm run typecheck && npx vitest run tests/unit/ingest-benchmark-profiles.test.ts && npm run routing:verify-benchmark-profiles` (53 ingest tests).
 - Contract-retry amendment `npm run coverage:check` passed: 2,748 tests across 158 files; 92.14% line coverage.
+- Stet `2bf5371` dismissed `already_correct`: OpenAI Codex GPT-6 self-aliases canonicalize prefix ids to the same unprefixed ids SP-334 will add; probes show both forms stay `pattern_default` with no invented scores. Packet amendment permits these four self-aliases until SP-334.
+- Stet `851f670` dismissed `false_positive`: `github-copilot/claude-fable-5.2` and `claude-fable-5-2` are both listed ungrounded separately, matching the existing Fable 5.1 dotted/hyphen pattern; neither is aliased.
+- Stet `670c301` dismissed `already_correct`: MAI mapper rules set pattern-default tiers only; they do not create benchmark rows, so `mai-code-2` / `mai-code-2-flash` remain ungrounded as this packet requires.
+- Stet `c35f50d` dismissed `false_positive`: `terminal_bench_4` is in `BENCHMARK_IDS`, so the recorded-files assertion matches the ingest loop.
 
 ---
 
