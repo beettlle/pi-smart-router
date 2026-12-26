@@ -486,6 +486,20 @@ const MODEL_PATTERN_RULES: readonly ModelPatternRule[] = [
   // adapters (SP-243) pair with sensible economical-tier capability defaults.
   { pattern: /^glm[-_.]?\d/i, defaults: ECONOMICAL_DEFAULTS },
   { pattern: /deepseek/i, defaults: ECONOMICAL_DEFAULTS },
+  // SP-331 / #204: MAI flash and Code 1.x models are economical; Code 2+
+  // non-flash models are frontier. Keep flash ahead of the generation rule.
+  {
+    pattern: /(?:^|\/)mai(?:[-_.].*)?[-_.]flash(?:$|[-_.])/i,
+    defaults: ECONOMICAL_DEFAULTS,
+  },
+  {
+    pattern: /(?:^|\/)mai[-_.]?code[-_.]?1(?:\.\d+)?(?:$|[-_.])/i,
+    defaults: ECONOMICAL_DEFAULTS,
+  },
+  {
+    pattern: /(?:^|\/)mai[-_.]?code[-_.]?(?:[2-9]|\d{2,})(?:\.\d+)?(?:$|[-_.])/i,
+    defaults: FRONTIER_DEFAULTS,
+  },
   // SP-314 / #195: Kimi K3 / K3.1 are frontier models; require a version or
   // suffix boundary so substring-only ids such as foo-k30 stay unknown.
   { pattern: /^(kimi[-_.]?)?k3(\.\d+)?(-|$)/i, defaults: FRONTIER_DEFAULTS },

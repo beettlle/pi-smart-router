@@ -765,6 +765,32 @@ describe('mapPiModelToProfile', () => {
     });
   });
 
+  describe('MAI Code family (SP-331 / #204)', () => {
+    it.each([
+      { id: 'mai-code-2', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
+      {
+        id: 'github-copilot/mai-code-2',
+        tier: 'frontier-cloud',
+        capabilities: FRONTIER_CAPS,
+      },
+      { id: 'mai-code-3.1', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
+      { id: 'mai-code-2-flash', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+      {
+        id: 'github-copilot/mai-code-2-flash',
+        tier: 'economical-cloud',
+        capabilities: ECONOMICAL_CAPS,
+      },
+      { id: 'mai-code-1.1-flash', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+      { id: 'mai-code-1.1', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
+    ] as const)('maps $id to $tier with MAI pattern defaults', ({ id, tier, capabilities }) => {
+      const profile = mapPiModelToProfile(makeInput({ provider: 'github-copilot', id }));
+
+      expect(profile.tier).toBe(tier);
+      expect(profile.capabilities).toEqual(capabilities);
+      expect(profile.capability_source).toBe('pattern_default');
+    });
+  });
+
   describe('Kimi K3 family (SP-314 / #195)', () => {
     it.each([
       { id: 'k3', fallbackCost: 9, maxInputTokens: 1_048_576, grounded: false },
