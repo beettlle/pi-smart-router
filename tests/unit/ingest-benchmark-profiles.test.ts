@@ -378,6 +378,8 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
       'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
       'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
       'openai-codex/gpt-6-luna': 'gpt-6-luna',
+      'gpt-6-luna-healthcare': 'gpt-6-luna',
+      'openai-codex/gpt-6-luna-healthcare': 'gpt-6-luna',
     };
     const artifact = parseBenchmarkProfilesArtifact(
       JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),

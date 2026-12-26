@@ -196,7 +196,6 @@ describe('mapPiModelToProfile', () => {
         { id: 'gpt-7-astra', tier: 'frontier-cloud', capabilities: FRONTIER_CAPS },
         { id: 'gpt-6-terra', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
         { id: 'gpt-6.2-terra', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
-        { id: 'gpt-6-luna', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
         { id: 'gpt-10-luna', tier: 'economical-cloud', capabilities: ECONOMICAL_CAPS },
       ] as const)('maps $id to $tier with generation-aware defaults', (testCase) => {
         const profile = mapPiModelToProfile(
@@ -208,14 +207,32 @@ describe('mapPiModelToProfile', () => {
         expect(profile.capability_source).toBe('pattern_default');
       });
 
-      it('maps gpt-6.2-sol to frontier as OpenAI\'s recommended default', () => {
+      it('maps published gpt-6-luna scores to economical benchmark capabilities', () => {
+        const expected = expectedBenchmarkCaps('gpt-6-luna', ECONOMICAL_CAPS);
         const profile = mapPiModelToProfile(
-          makeInput({ provider: 'openai', id: 'gpt-6.2-sol' }),
+          makeInput({ provider: 'openai', id: 'gpt-6-luna' }),
         );
 
-        expect(profile.tier).toBe('frontier-cloud');
-        expect(profile.capabilities).toEqual(FRONTIER_CAPS);
+        expect(profile.tier).toBe('economical-cloud');
+        expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 10);
+        expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 10);
+        expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 10);
+        expect(profile.capability_source).toBe('benchmark');
       });
+
+      it.each(['gpt-6.2-sol', 'openai-codex/gpt-6.2-sol'] as const)(
+        'maps %s to frontier with published benchmark capabilities',
+        (id) => {
+          const expected = expectedBenchmarkCaps(id, FRONTIER_CAPS);
+          const profile = mapPiModelToProfile(makeInput({ provider: 'openai', id }));
+
+          expect(profile.tier).toBe('frontier-cloud');
+          expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 10);
+          expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 10);
+          expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 10);
+          expect(profile.capability_source).toBe('benchmark');
+        },
+      );
 
       it.each(['gpt-6', 'gpt-6.2', 'gpt-6-quantum'])(
         'maps unsuffixed or unknown-suffix id %s to frontier, not UNKNOWN_DEFAULTS',
@@ -240,11 +257,11 @@ describe('mapPiModelToProfile', () => {
 
         expect(variant.tier).toBe(base.tier);
         expect(variant.capabilities).toEqual(base.capabilities);
+        expect(variant.capability_source).toBe(base.capability_source);
       });
 
       it.each([
         { id: 'openai/gpt-6-astra', tier: 'frontier-cloud' },
-        { id: 'openai-codex/gpt-6.2-sol', tier: 'frontier-cloud' },
         { id: 'github-copilot/gpt-6-terra', tier: 'economical-cloud' },
         { id: 'azure/gpt-6-luna', tier: 'economical-cloud' },
         { id: 'openai.gpt-6.2-sol', tier: 'frontier-cloud' },
@@ -316,7 +333,7 @@ describe('mapPiModelToProfile', () => {
       'maps %s-prefixed Carbon, Neon, and Hydrogen to frontier; Hydrogen stays frontier by operator decision',
       (provider) => {
         // Operator decision (2026-12-25): no economical Hydrogen rule. SP-334
-        // benchmark grounding will differentiate Hydrogen below Neon and Carbon.
+        // benchmark grounding differentiates Hydrogen below Neon and Carbon.
         for (const modelId of [
           'gemini-4-carbon',
           'gemini-4-neon',
@@ -326,9 +343,13 @@ describe('mapPiModelToProfile', () => {
             makeInput({ provider, id: `${provider}/${modelId}` }),
           );
 
-          expect(profile.tier, `${provider}/${modelId}`).toBe('frontier-cloud');
-          expect(profile.capabilities, `${provider}/${modelId}`).toEqual(FRONTIER_CAPS);
-          expect(profile.capability_source, `${provider}/${modelId}`).toBe('pattern_default');
+          const fleetId = `${provider}/${modelId}`;
+          const expected = expectedBenchmarkCaps(fleetId, FRONTIER_CAPS);
+          expect(profile.tier, fleetId).toBe('frontier-cloud');
+          expect(profile.capabilities.reasoning, fleetId).toBeCloseTo(expected.reasoning, 10);
+          expect(profile.capabilities.code_gen, fleetId).toBeCloseTo(expected.code_gen, 10);
+          expect(profile.capabilities.tool_use, fleetId).toBeCloseTo(expected.tool_use, 10);
+          expect(profile.capability_source, fleetId).toBe('benchmark');
         }
       },
     );
@@ -490,13 +511,16 @@ describe('mapPiModelToProfile', () => {
     });
 
     it.each(['gemini-4-carbon', 'gemini-4-hydrogen'] as const)(
-      'maps %s to frontier with pattern defaults (SP-318 / #200)',
+      'maps %s to frontier with published benchmark capabilities',
       (id) => {
+        const expected = expectedBenchmarkCaps(id, FRONTIER_CAPS);
         const profile = mapPiModelToProfile(makeInput({ provider: 'google', id }));
 
         expect(profile.tier).toBe('frontier-cloud');
-        expect(profile.capabilities.reasoning).toBe(0.95);
-        expect(profile.capability_source).toBe('pattern_default');
+        expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 10);
+        expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 10);
+        expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 10);
+        expect(profile.capability_source).toBe('benchmark');
       },
     );
 

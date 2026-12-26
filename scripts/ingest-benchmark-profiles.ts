@@ -199,6 +199,8 @@ const SP334_FLEET_BENCHMARK_ALIAS_UPDATES: Readonly<Record<string, string>> = {
   'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
   'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
   'github-copilot/gpt-6.2-sol': 'gpt-6.2-sol',
+  'gpt-6-luna-healthcare': 'gpt-6-luna',
+  'openai-codex/gpt-6-luna-healthcare': 'gpt-6-luna',
   'google/gemini-4-carbon': 'gemini-4-carbon',
   'google/gemini-4-neon': 'gemini-4-neon',
   'google/gemini-4-hydrogen': 'gemini-4-hydrogen',
