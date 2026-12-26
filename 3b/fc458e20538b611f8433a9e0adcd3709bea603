@@ -1,0 +1,19 @@
+spine-tasks/SP-333-terminal-bench-4-aliases/PROMPT.md
+  s_8ea3d96a565ba8::t_94c83252fd8325 98-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3bfc458e20538b611f8433a9e0adcd3709bea603",
+  "prompts": {},
+  "sessions": {
+    "s_8ea3d96a565ba8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-bec5bea6-7482-435c-a673-f2224ac67b2a",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
