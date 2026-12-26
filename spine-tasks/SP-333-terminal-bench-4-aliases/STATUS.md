@@ -1,6 +1,6 @@
 # SP-333: terminal_bench_4 key, aliases, ungrounded ids — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 2
@@ -19,14 +19,14 @@
 ---
 
 ### Step 1: Versioned key
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Add terminal_bench_4 without rewriting terminal_bench rows
+- [x] Add terminal_bench_4 without rewriting terminal_bench rows
 
 ---
 
 ### Step 2: Aliases and ungrounded ids
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Update aliases
 - [ ] Add mai-code ungrounded ids
@@ -45,6 +45,7 @@
 - Existing `terminal_bench` scores (for example GPT-5.3 Codex 74.2 and Claude Opus 4.5 72.5) predate the Terminal-Bench 4.0 evidence in #201; 4.x scores must use a separate key.
 - Retired-target aliases: `gpt-5.5`, `gpt-5.3`, `gpt-5`, `gpt-5-codex`, `github-copilot/gpt-5`, `github-copilot/gpt-5-codex`, and the opaque `default` / Cursor / Composer aliases targeting `gpt-5.3-codex`.
 - GitNexus impact for `BENCHMARK_IDS`, `DEFAULT_FLEET_BENCHMARK_ALIASES`, and `DEFAULT_UNGROUNDED_FLEET_IDS` is UNKNOWN (no resolved callers); text search confirms ingest, adapter, artifact, and mapper-test consumers.
+- Step 1 targeted verification: `npx vitest run tests/unit/ingest-benchmark-profiles.test.ts --silent` — 50 tests passed. TB4 provenance uses the Vals AI source from #201 and records the SWE-bench Verified freeze in `provenance.ingest_notes`.
 
 ---
 

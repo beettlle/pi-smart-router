@@ -5,11 +5,16 @@
       "swebench_verified": "https://www.swebench.com/",
       "swe_marathon": "https://www.kimi.ai/blog/kimi-k3-1-pro",
       "terminal_bench": "https://www.tbench.ai/leaderboard",
+      "terminal_bench_4": "https://www.vals.ai/benchmarks/terminal-bench-4",
       "livecodebench": "https://livecodebench.github.io/leaderboard.html",
       "bfcl": "https://gorilla.cs.berkeley.edu/leaderboard.html"
     },
     "scrape_date": "2026-12-26",
     "catalog_freeze_date": "2026-12-26",
+    "ingest_notes": [
+      "terminal_bench retains pre-4.x rows; terminal_bench_4 is the only key for Terminal-Bench 4.0/4.1 scores because the task distributions are not comparable.",
+      "swebench_verified is frozen for new flagship rows: the board has no new entries since 2026-02-26 and OpenAI no longer reports it; do not invent replacement-board scores."
+    ],
     "ungrounded_fleet_ids": [
       "anthropic/claude-fable-5-1",
       "claude-fable-5-1",
@@ -257,9 +262,9 @@
     {
       "model_id": "k3.1-pro",
       "capabilities": {
-        "reasoning": 0.557,
+        "reasoning": 0.5835,
         "code_gen": 0.517,
-        "tool_use": 0.597
+        "tool_use": 0.6167
       },
       "benchmark_sources": {
         "swe_marathon": {
@@ -269,6 +274,10 @@
         "terminal_bench": {
           "raw_score": 59.7,
           "normalized": 0.597
+        },
+        "terminal_bench_4": {
+          "raw_score": 63.64,
+          "normalized": 0.6364
         }
       }
     }

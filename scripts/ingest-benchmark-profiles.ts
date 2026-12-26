@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Benchmark capability profile ingest — SP-134 / SP-179 / SP-311, GitHub #75 / #100 / #193.
+ * Benchmark capability profile ingest — SP-134 / SP-179 / SP-311 / SP-333,
+ * GitHub #75 / #100 / #193 / #201.
  *
  * Modes:
  * 1. Fixtures (default, CI-safe) — checked-in leaderboard snapshots, no network.
@@ -37,6 +38,9 @@ export const BENCHMARK_IDS = [
   'swebench_verified',
   'swe_marathon',
   'terminal_bench',
+  // SP-333 / #201: Terminal-Bench 4.x is a separate task distribution. Never
+  // combine these scores with the pre-4.x rows retained under terminal_bench.
+  'terminal_bench_4',
   'livecodebench',
   'bfcl',
 ] as const;
@@ -44,7 +48,11 @@ export const BENCHMARK_IDS = [
 export type BenchmarkId = (typeof BENCHMARK_IDS)[number];
 
 /** Benchmarks whose rows may carry representative tool-call snippets (SP-135). */
-export const TOOL_USE_BENCHMARK_IDS = ['terminal_bench', 'bfcl'] as const satisfies readonly BenchmarkId[];
+export const TOOL_USE_BENCHMARK_IDS = [
+  'terminal_bench',
+  'terminal_bench_4',
+  'bfcl',
+] as const satisfies readonly BenchmarkId[];
 
 export type ToolUseBenchmarkId = (typeof TOOL_USE_BENCHMARK_IDS)[number];
 
@@ -73,6 +81,7 @@ export const BENCHMARK_SOURCE_URLS: Readonly<Record<BenchmarkId, string>> = {
   // until the official leaderboard carries a third-party row for this model.
   swe_marathon: 'https://www.kimi.ai/blog/kimi-k3-1-pro',
   terminal_bench: 'https://www.tbench.ai/leaderboard',
+  terminal_bench_4: 'https://www.vals.ai/benchmarks/terminal-bench-4',
   livecodebench: 'https://livecodebench.github.io/leaderboard.html',
   bfcl: 'https://gorilla.cs.berkeley.edu/leaderboard.html',
 };
@@ -94,6 +103,7 @@ export const BENCHMARK_CAPABILITY_WEIGHTS: Readonly<
   swebench_verified: { reasoning: 1, code_gen: 0.5 },
   swe_marathon: { reasoning: 1, code_gen: 1 },
   terminal_bench: { tool_use: 1, reasoning: 0.3 },
+  terminal_bench_4: { tool_use: 1, reasoning: 0.3 },
   livecodebench: { code_gen: 1 },
   bfcl: { tool_use: 1 },
 };
@@ -137,10 +147,18 @@ const modelProfileSchema = z.object({
     }),
 });
 
+/** Artifact-level ingest decisions whose rationale cannot be expressed by URLs alone. */
+export const DEFAULT_BENCHMARK_INGEST_NOTES = [
+  'terminal_bench retains pre-4.x rows; terminal_bench_4 is the only key for Terminal-Bench 4.0/4.1 scores because the task distributions are not comparable.',
+  'swebench_verified is frozen for new flagship rows: the board has no new entries since 2026-02-26 and OpenAI no longer reports it; do not invent replacement-board scores.',
+] as const;
+
 const provenanceSchema = z.object({
   source_urls: z.record(z.enum(BENCHMARK_IDS), z.string().url()),
   scrape_date: z.string().regex(ISO_DATE_PATTERN),
   catalog_freeze_date: z.string().regex(ISO_DATE_PATTERN),
+  /** Versioning and source-freeze decisions (SP-333 / #201). */
+  ingest_notes: z.array(z.string().min(1)).optional(),
   /** Scoped fleet ids deliberately left on pattern defaults (SP-311 / #193). */
   ungrounded_fleet_ids: z.array(z.string().min(1)).optional(),
 });
@@ -584,6 +602,7 @@ export function aggregateBenchmarkProfiles(
       source_urls: { ...BENCHMARK_SOURCE_URLS },
       scrape_date: scrapeDate,
       catalog_freeze_date: catalogFreezeDate,
+      ingest_notes: [...DEFAULT_BENCHMARK_INGEST_NOTES],
       ...(ungroundedFleetIds.length > 0 ? { ungrounded_fleet_ids: ungroundedFleetIds } : {}),
     },
     aliases,
@@ -739,6 +758,8 @@ export function buildUsageText(): string {
     'HTML pages fail the live attempt for that benchmark only, then fall back — scores',
     'are never invented. If every source fails for a benchmark, the profiles output',
     'file is left unchanged.',
+    'provenance.ingest_notes records the Terminal-Bench version split and SWE-bench',
+    'Verified freeze (SP-333 / #201).',
     'provenance.ungrounded_fleet_ids documents scoped fleet ids intentionally kept on',
     'SP-310 pattern defaults (SP-311 / #193).',
   ].join('\n');
@@ -959,7 +980,7 @@ export async function runIngestCli(
     `  catalog_freeze_date=${artifact.provenance.catalog_freeze_date}, scrape_date=${artifact.provenance.scrape_date}`,
   );
   console.error(
-    '  tool-call validation: Switchcraft-style AST checks on optional tool_call_snippet for terminal_bench/bfcl rows',
+    '  tool-call validation: Switchcraft-style AST checks on optional tool_call_snippet for terminal_bench/terminal_bench_4/bfcl rows',
   );
   console.error(
     '  fleet aliases: seed defaults merged under operator-preserved aliases (SP-174 / SP-311)',
