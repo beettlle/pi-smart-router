@@ -1,11 +1,11 @@
 # pi-smart-router — Context
 
-**Last Updated:** 2026-12-25 (v1.6.0 packets SP-329–SP-336 authored)
+**Last Updated:** 2026-12-26 (v1.6.0 published)
 **Status:** Active
 **Next Task ID:** SP-337
 **Feature:** `001-build-smart-router`
 **Task source:** `specs/001-build-smart-router/tasks.md`
-**Released:** **v1.5.1** on npm (`latest`, tag `v1.5.1`, 2026-12-25). Prior: **v1.5.0**.
+**Released:** **v1.6.0** on npm (`latest`, tag `v1.6.0`, 2026-12-26). Prior: **v1.5.1**.
 
 ---
 
@@ -1083,7 +1083,7 @@
 
 **Source:** **v1.6.0** (2026-12-25, minor profile). Theme: Nov–Dec 2026 new-model coverage. Scope approved 2026-12-25 (Hydrogen frontier; versioned `terminal_bench_4`).
 
-**Status:** Packets authored; batch not started.
+**Status:** **v1.6.0** live on npm `latest` (2026-12-26). Stage `c193535a-ccf1-4bee-9225-c9ae0d0d65d6` approved. Tag `v1.6.0` @ `a99503e8`. Release https://github.com/beettlle/pi-smart-router/releases/tag/v1.6.0. Issues #201/#202/#203/#204 closed.
 
 **Scope ID:** `SP-329,SP-330,SP-331,SP-332,SP-333,SP-334,SP-335,SP-336`
 
