@@ -340,6 +340,64 @@ describe('ingest-benchmark-profiles (SP-134)', () => {
   });
 });
 
+describe('SP-333 versioned sources and current fleet aliases (#201)', () => {
+  const GROUNDED_COPILOT_CLAUDE_ALIASES: Readonly<Record<string, string>> = {
+    'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
+    'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+    'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
+  };
+  const FUTURE_OPENAI_CODEX_ALIASES: Readonly<Record<string, string>> = {
+    'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
+    'openai-codex/gpt-6.2-astra': 'gpt-6.2-astra',
+    'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
+    'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
+    'openai-codex/gpt-6-luna': 'gpt-6-luna',
+  };
+  const MAI_UNGROUNDED_IDS = [
+    'mai-code-2',
+    'mai-code-2-flash',
+    'github-copilot/mai-code-2',
+    'github-copilot/mai-code-2-flash',
+  ] as const;
+
+  it('seeds Copilot dotted Claude and provider-prefixed OpenAI Codex aliases', () => {
+    for (const [alias, target] of Object.entries({
+      ...GROUNDED_COPILOT_CLAUDE_ALIASES,
+      ...FUTURE_OPENAI_CODEX_ALIASES,
+    })) {
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[alias], alias).toBe(target);
+    }
+  });
+
+  it('ships current aliases without resurrecting retired GPT-5 aliases', () => {
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+    for (const [alias, target] of Object.entries({
+      ...GROUNDED_COPILOT_CLAUDE_ALIASES,
+      ...FUTURE_OPENAI_CODEX_ALIASES,
+    })) {
+      expect(artifact.aliases?.[alias], alias).toBe(target);
+    }
+    for (const retired of ['gpt-5', 'github-copilot/gpt-5']) {
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[retired], retired).toBeUndefined();
+      expect(artifact.aliases?.[retired], retired).toBeUndefined();
+    }
+  });
+
+  it('keeps MAI Code 2 ids explicitly ungrounded in defaults and provenance', () => {
+    const artifact = parseBenchmarkProfilesArtifact(
+      JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
+    );
+    for (const id of MAI_UNGROUNDED_IDS) {
+      expect(DEFAULT_UNGROUNDED_FLEET_IDS, id).toContain(id);
+      expect(artifact.provenance.ungrounded_fleet_ids, id).toContain(id);
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[id], id).toBeUndefined();
+      expect(artifact.aliases?.[id], id).toBeUndefined();
+    }
+  });
+});
+
 describe('SP-311 scoped fleet grounding (#193)', () => {
   /** Scoped ids grounded via same-family / same-row aliases. */
   const SCOPED_GROUNDED_ALIASES: Readonly<Record<string, string>> = {
@@ -488,6 +546,8 @@ describe('SP-311 scoped fleet grounding (#193)', () => {
       // Simulate a pre-SP-333 artifact: new source keys must not prevent
       // re-ingest from preserving operator aliases and curated rows.
       delete legacy.provenance.source_urls.terminal_bench_4;
+      legacy.aliases['gpt-5'] = 'gpt-5.3-codex';
+      legacy.aliases['github-copilot/gpt-5'] = 'gpt-5.3-codex';
       writeFileSync(outputPath, JSON.stringify(legacy), 'utf8');
 
       await runIngestCli([
@@ -503,12 +563,15 @@ describe('SP-311 scoped fleet grounding (#193)', () => {
         JSON.parse(readFileSync(outputPath, 'utf8')),
       );
       expect(artifact.aliases?.['my-fleet-id']).toBe('claude-opus-4-5');
+      expect(artifact.aliases?.['gpt-5']).toBeUndefined();
+      expect(artifact.aliases?.['github-copilot/gpt-5']).toBeUndefined();
       // New SP-311 seed aliases land when re-ingesting an older artifact.
       expect(artifact.aliases?.['claude-opus-5-5']).toBe('claude-opus-4-5');
       expect(artifact.aliases?.['claude-haiku-5-5']).toBe('claude-haiku-4-5');
       // Ungrounded defaults are unioned with any preserved list.
       expect(artifact.provenance.ungrounded_fleet_ids).toContain('gemini-4-argon');
       expect(artifact.provenance.ungrounded_fleet_ids).toContain('claude-fable-5-1');
+      expect(artifact.provenance.notes).toEqual(DEFAULT_BENCHMARK_PROVENANCE_NOTES);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -195,7 +195,6 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   // OpenAI — frontier coding IDs → gpt-5.3-codex row
   'gpt-5.5': 'gpt-5.3-codex',
   'gpt-5.3': 'gpt-5.3-codex',
-  'gpt-5': 'gpt-5.3-codex',
   'gpt-5-codex': 'gpt-5.3-codex',
   // Gemini — flash family variants → gemini-2.5-flash row (SP-208 / #124)
   'gemini-2.5-flash-preview': 'gemini-2.5-flash',
@@ -215,8 +214,12 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'github-copilot/claude-sonnet-4.5': 'claude-sonnet-4-6',
   'github-copilot/claude-sonnet-4': 'claude-sonnet-4-6',
   'github-copilot/claude-3.5-sonnet': 'claude-sonnet-4-6',
+  // Dotted Copilot Claude IDs use the closest grounded same-family row until
+  // SP-334 adds published 5.5 rows. No cross-provider collapse.
+  'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
+  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
+  'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
   // Copilot-exposed GPT → OpenAI row
-  'github-copilot/gpt-5': 'gpt-5.3-codex',
   'github-copilot/gpt-5-codex': 'gpt-5.3-codex',
   // Copilot-exposed Gemini → Gemini row (NOT OpenAI)
   'github-copilot/gemini-2.5-flash': 'gemini-2.5-flash',
@@ -253,6 +256,19 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'moonshotai/k3.1-pro-highspeed': 'k3.1-pro',
   'moonshotai/kimi-k3.1-pro': 'k3.1-pro',
   'moonshotai/kimi-k3.1-pro-highspeed': 'k3.1-pro',
+  // OpenAI Codex provider-prefixed IDs whose published rows land in SP-334.
+  // Self-aliases keep provider IDs canonical without borrowing GPT-5 scores.
+  'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
+  'openai-codex/gpt-6.2-astra': 'gpt-6.2-astra',
+  'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
+  'openai-codex/gpt-6.1-terra': 'gpt-6.1-terra',
+  'openai-codex/gpt-6-luna': 'gpt-6-luna',
+};
+
+/** Removed seed mappings that must not survive re-ingest of an older artifact. */
+const RETIRED_DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> = {
+  'gpt-5': 'gpt-5.3-codex',
+  'github-copilot/gpt-5': 'gpt-5.3-codex',
 };
 
 /**
@@ -272,6 +288,8 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
  *   complete grounded row exists to alias onto.
  * - k3 / k3-256k: Terminal-Bench has public K3 results, but no public
  *   code_gen-capable source completes this artifact's capability vector.
+ * - mai-code-2 / mai-code-2-flash: no public Terminal-Bench, BFCL, or
+ *   LiveCodeBench score found; keep the Copilot-prefixed forms ungrounded too.
  */
 export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'claude-fable-5-1',
@@ -296,6 +314,10 @@ export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'kimi-coding/k3',
   'kimi-coding/k3-256k',
   'kimi-coding/kimi-k3',
+  'mai-code-2',
+  'mai-code-2-flash',
+  'github-copilot/mai-code-2',
+  'github-copilot/mai-code-2-flash',
 ];
 
 const fleetAliasesSchema = z.record(z.string().min(1), z.string().min(1));
@@ -949,7 +971,11 @@ export async function runIngestCli(
 ): Promise<BenchmarkProfilesArtifact> {
   const parsed = parseIngestCliArgs(args);
   const existingArtifact = loadBenchmarkProfilesFile(parsed.outputPath);
-  const preservedAliases = existingArtifact?.aliases;
+  const preservedAliases = Object.fromEntries(
+    Object.entries(existingArtifact?.aliases ?? {}).filter(
+      ([alias, target]) => RETIRED_DEFAULT_FLEET_BENCHMARK_ALIASES[alias] !== target,
+    ),
+  );
   const preservedUngrounded = existingArtifact?.provenance.ungrounded_fleet_ids;
   const preservedProvenanceNotes = existingArtifact?.provenance.notes;
   const ingestOptions: IngestBenchmarkProfilesOptions = {
@@ -959,7 +985,7 @@ export async function runIngestCli(
     ...(parsed.scrapeDate !== undefined ? { scrapeDate: parsed.scrapeDate } : {}),
     // Operator-preserved aliases win on conflict; new seed defaults land on
     // re-ingest so scoped-fleet additions (SP-311) reach existing artifacts.
-    aliases: { ...DEFAULT_FLEET_BENCHMARK_ALIASES, ...(preservedAliases ?? {}) },
+    aliases: { ...DEFAULT_FLEET_BENCHMARK_ALIASES, ...preservedAliases },
     ungroundedFleetIds: [
       ...new Set([...DEFAULT_UNGROUNDED_FLEET_IDS, ...(preservedUngrounded ?? [])]),
     ],
