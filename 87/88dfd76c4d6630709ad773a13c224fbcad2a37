@@ -1,0 +1,14 @@
+spine-tasks/SP-331-mai-code-2-mapper-rules/STATUS.md
+  h_2a17159c706ba1 4,29,31,39,45-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8788dfd76c4d6630709ad773a13c224fbcad2a37",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
