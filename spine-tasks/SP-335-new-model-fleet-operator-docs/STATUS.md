@@ -1,8 +1,8 @@
 # SP-335: operator docs for v1.6.0 new-model fleet — Status
 
-**Current Step:** 0
-**Status:** Not Started
-**Last Updated:** 2026-12-25
+**Current Step:** 1
+**Status:** In Progress
+**Last Updated:** 2026-12-26
 **Review Level:** 0
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,14 +11,14 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read merged mapper rules and artifact lists
+- [x] Read merged mapper rules and artifact lists
 
 ---
 
 ### Step 1: Docs
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Update README, capability-profile-coverage, routing-roadmap
 
