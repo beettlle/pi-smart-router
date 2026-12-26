@@ -1,0 +1,18 @@
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  h_2a17159c706ba1 5,7-8,40-41,53-58
+tests/unit/pi-model-mapper-coverage.test.ts
+  h_2a17159c706ba1 45-46,166,180
+tests/unit/pi-model-mapper.test.ts
+  h_2a17159c706ba1 636,942-943,949,1146,1165,1177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1a4b6436d9f7077dcbea8b9aece205df88cda294",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
