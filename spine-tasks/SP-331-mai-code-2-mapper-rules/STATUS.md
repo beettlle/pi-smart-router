@@ -1,6 +1,6 @@
 # SP-331: Copilot MAI Code 2 mapper rules — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** In Progress
 **Last Updated:** 2026-12-25
 **Review Level:** 1
@@ -19,14 +19,14 @@
 ---
 
 ### Step 1: Implementation
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Flash-then-non-flash MAI rules and tests for the three ids
+- [x] Flash-then-non-flash MAI rules and tests for the three ids
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Run Contract testCommand
 
