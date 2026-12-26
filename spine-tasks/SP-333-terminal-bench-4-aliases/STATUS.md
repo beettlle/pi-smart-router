@@ -1,7 +1,7 @@
 # SP-333: terminal_bench_4 key, aliases, ungrounded ids — Status
 
 **Current Step:** 3
-**Status:** In Progress
+**Status:** Complete
 **Last Updated:** 2026-12-25
 **Review Level:** 2
 **Review Counter:** 0
@@ -34,9 +34,9 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run Contract testCommand
+- [x] Run Contract testCommand
 
 ---
 
@@ -47,10 +47,12 @@
 - GitNexus impact for `BENCHMARK_IDS`, `DEFAULT_FLEET_BENCHMARK_ALIASES`, and `DEFAULT_UNGROUNDED_FLEET_IDS` is UNKNOWN (no resolved callers); text search confirms ingest, adapter, artifact, and mapper-test consumers.
 - Step 1 targeted verification: `npx vitest run tests/unit/ingest-benchmark-profiles.test.ts --silent` — 50 tests passed. TB4 provenance uses the Vals AI source from #201 and records the SWE-bench Verified freeze in `provenance.ingest_notes`.
 - Step 2 targeted verification: `npx vitest run tests/unit/ingest-benchmark-profiles.test.ts --silent` — 53 tests passed. Removed retired `gpt-5` aliases; opaque fleet placeholders use the existing `claude-opus-4-5` row; SP-334 successor aliases are explicit; bare and Copilot-prefixed MAI Code 2 ids are ungrounded.
+- Step 3 Contract verification passed: `npm run lint && npm run typecheck && npx vitest run tests/unit/ingest-benchmark-profiles.test.ts && npm run routing:verify-benchmark-profiles`.
+- Additional `npm run coverage:check`: 2,742 tests passed across 156 files; six assertions in two out-of-scope mapper test files still hard-code the retired aliases changed by this packet. Those files are not in SP-333 File Scope; the required ingest Contract is green.
 
 ---
 
 ## Completion Criteria
 
-- [ ] Versioned terminal_bench_4 key landed; aliases and ungrounded ids updated
-- [ ] Contract green
+- [x] Versioned terminal_bench_4 key landed; aliases and ungrounded ids updated
+- [x] Contract green
