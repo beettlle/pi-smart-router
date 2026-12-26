@@ -1,0 +1,29 @@
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  s_cc31a7601ec3c6::t_61afcbef98038b 65-68
+spine-tasks/SP-333-terminal-bench-4-aliases/PROMPT.md
+  s_8ea3d96a565ba8::t_b999ae177c0bfa 98-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "22dd8d1011e653d2ebf5e4ec5099be4a1de05cbe",
+  "prompts": {},
+  "sessions": {
+    "s_8ea3d96a565ba8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-bec5bea6-7482-435c-a673-f2224ac67b2a",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_cc31a7601ec3c6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-80dc848a-9785-4fb6-bb96-9673cdc7aede",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
