@@ -314,17 +314,29 @@ describe('checked-in artifact invariants (config/benchmark-profiles.json)', () =
     // Economical family: ungrounded reference gpt-5.1 (pattern default)
     const gpt51 = mapPiModelToProfile(makeInput({ provider: 'openai', id: 'gpt-5.1' }));
     expect(gpt51.capability_source).toBe('pattern_default');
-    const economicalGrounded = [
+    const economicalIds = [
       'claude-haiku-4-5',
       'claude-3.5-haiku',
       'gemini-2.5-flash',
       'gpt-6.1-terra',
       'gpt-6-luna',
-    ].map((id) => mapPiModelToProfile(makeInput({ provider: '', id })));
+    ];
+    const economicalGrounded = economicalIds.map((id) =>
+      mapPiModelToProfile(makeInput({ provider: '', id })),
+    );
+    const artifact = readCheckedInArtifact();
     for (const dimension of dimensions) {
       const best = Math.max(...economicalGrounded.map((profile) => profile.capabilities[dimension]));
-      expect(best, `economical ${dimension} ties ungrounded default`).toBeCloseTo(
-        gpt51.capabilities[dimension],
+      const rawCohortMax = Math.max(
+        ...artifact.models
+          .filter((row) => economicalIds.includes(row.model_id))
+          .map((row) => row.capabilities[dimension]),
+      );
+      // Cohort best reaches the family default, except when its measured score
+      // is already higher (the transform is lift-only). GPT-6.1 Terra's 0.777
+      // LiveBench Coding score exercises that case above the 0.75 default.
+      expect(best, `economical ${dimension} ties default or keeps higher measured score`).toBeCloseTo(
+        Math.max(gpt51.capabilities[dimension], rawCohortMax),
         10,
       );
     }

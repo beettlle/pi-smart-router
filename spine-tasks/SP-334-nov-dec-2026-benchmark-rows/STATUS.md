@@ -37,7 +37,7 @@
 **Status:** 🔄 In Progress
 
 - [ ] Run Contract testCommand
-- [ ] Run routing:verify-calibration --skip-embed
+- [x] Run routing:verify-calibration --skip-embed
 
 ---
 
@@ -47,11 +47,16 @@
 - Published Vals Terminal-Bench 4.0 / LiveBench Coding 2026-12-16 rows (TB4 / coding): `gpt-6.3-astra` 68.69 / 88.6; `gpt-6.2-sol` 60.61 / 77.8; `gpt-6.1-terra` 49.49 / 77.7; `gpt-6-luna` 13.64 / 58.1; `claude-fable-5-2` 65.15 / 79.2; `claude-opus-5-5` 65.15 / 79.3; `claude-sonnet-5-5` 64.14 / 68.7; `gemini-4-carbon` 63.13 / 83.3; `gemini-4-neon` 61.62 / 79.0; `gemini-4-hydrogen` 54.04 / 68.6; `glm-5.4` 41.92 / 60.4. Sources: https://www.vals.ai/benchmarks/terminal-bench-4 and https://livebench.ai/data/20261216/table.csv.
 - Official BFCL V4 (`data_overall.csv`) and LiveCodeBench (`performances_generation.json`) contain none of the candidate ids; do not substitute third-party BFCL-V3 or estimated LiveCodeBench scores. LiveBench is the maintained coding-board supplement contemplated by #201 and supplies the otherwise-missing code_gen dimension without invented scores.
 - `mai-code-2` / `mai-code-2-flash` have no public Terminal-Bench, BFCL, or LiveCodeBench score and remain ungrounded. `claude-fable-5-1`, Gemini 3.1/rolling flash ids, K3 ids, and retired/out-of-scope `gemini-4-argon` also remain on the existing ungrounded list.
+- Step 3 evidence: lint and typecheck passed; all 56 ingest tests passed; `routing:verify-benchmark-profiles` passed; `routing:verify-calibration -- --skip-embed` passed 2 targeted tests; all 16 capability-scale tests passed after updating the economical cohort invariant for lift-only raw scores above the pattern default. Full Contract remains blocked only by the out-of-scope stale assertions listed below.
 - Step 2 regenerated `config/benchmark-profiles.json` with `npm run routing:ingest-benchmarks -- --scrape-date 2026-12-26 --catalog-freeze-date 2026-12-26`: 19 models, 77 aliases, both provenance dates 2026-12-26. All 11 new rows carry exact TB4 + LiveBench Coding scores.
 - Step 1 added 11 exact TB4 rows plus the new curated `livebench_coding` fixture. `BENCHMARK_IDS` / the live adapter registry remain unchanged; `PROFILE_BENCHMARK_IDS` admits the date-frozen curated source in fixtures and artifacts. Re-ingest retargets temporary SP-333 Claude aliases and filters newly grounded ids out of preserved ungrounded metadata. `npm run typecheck` passed after the fixture/schema changes.
 - Pre-edit GitNexus impact: `withBenchmarkCapabilities` LOW (direct caller `mapPiModelToProfile`); `computeFamilyCohortMax` LOW (7 upstream symbols across Config/Unit, including `loadBenchmarkProfilesCache`, `lookupBenchmarkRow`, `withBenchmarkCapabilities`). `mapPiModelToProfile` returned UNKNOWN with zero resolved callers, so text search confirmed its broad test/runtime use; no mapper source edits are planned.
 
 ---
+
+## Blockers
+
+- Contract `testCommand` reaches 10 stale assertions in `tests/unit/pi-model-mapper.test.ts` (9) and `tests/unit/pi-model-mapper-coverage.test.ts` (1) that require newly grounded ids (`gpt-6-luna`, `gpt-6.2-sol`, and Gemini 4 Carbon/Neon/Hydrogen forms) to remain on `pattern_default`. Updating those expectations is necessary for a green contract, but neither file is in SP-334 File Scope. Operator/planner must amend the packet to permit these two test files (or advise a different resolution) before `.DONE`.
 
 ## Completion Criteria
 
