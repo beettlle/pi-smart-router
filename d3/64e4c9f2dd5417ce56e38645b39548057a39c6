@@ -1,0 +1,14 @@
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d364e4c9f2dd5417ce56e38645b39548057a39c6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
