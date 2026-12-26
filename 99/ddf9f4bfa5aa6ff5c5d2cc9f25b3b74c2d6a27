@@ -1,0 +1,21 @@
+README.md
+  s_cc31a7601ec3c6::t_0ef23b5547aa4c 327-328
+docs/capability-profile-coverage.md
+  s_cc31a7601ec3c6::t_31da11b8b96cbc 85-107,119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "99ddf9f4bfa5aa6ff5c5d2cc9f25b3b74c2d6a27",
+  "prompts": {},
+  "sessions": {
+    "s_cc31a7601ec3c6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-80dc848a-9785-4fb6-bb96-9673cdc7aede",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
