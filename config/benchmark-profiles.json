@@ -11,13 +11,14 @@
     },
     "scrape_date": "2026-12-26",
     "catalog_freeze_date": "2026-12-26",
-    "notes": [
-      "terminal_bench keeps legacy unversioned rows; Terminal-Bench 4.0/4.1 scores belong only to terminal_bench_4.",
-      "swebench_verified is frozen for new-model grounding (no new entries since 2026-02-26); never synthesize missing rows or substitute an ungrounded board."
+    "ingest_notes": [
+      "terminal_bench retains pre-4.x rows; terminal_bench_4 is the only key for Terminal-Bench 4.0/4.1 scores because the task distributions are not comparable.",
+      "swebench_verified is frozen for new flagship rows: the board has no new entries since 2026-02-26 and OpenAI no longer reports it; do not invent replacement-board scores."
     ],
     "ungrounded_fleet_ids": [
       "anthropic/claude-fable-5-1",
       "claude-fable-5-1",
+      "claude-fable-5-2",
       "gemini-3.1-pro-preview",
       "gemini-3.1-pro-preview-customtools",
       "gemini-4-argon",
@@ -25,6 +26,7 @@
       "gemini-4-hydrogen",
       "gemini-flash-latest",
       "gemini-flash-lite-latest",
+      "github-copilot/claude-fable-5.2",
       "github-copilot/mai-code-2",
       "github-copilot/mai-code-2-flash",
       "google/gemini-3.1-pro-preview",
@@ -67,11 +69,11 @@
     "claude-sonnet-4-5": "claude-sonnet-4-6",
     "claude-sonnet-4.5": "claude-sonnet-4-6",
     "claude-sonnet-5-5": "claude-sonnet-4-6",
-    "composer-1": "gpt-5.3-codex",
-    "composer-latest": "gpt-5.3-codex",
-    "cursor/auto": "gpt-5.3-codex",
-    "cursor/composer-latest": "gpt-5.3-codex",
-    "default": "gpt-5.3-codex",
+    "composer-1": "claude-opus-4-5",
+    "composer-latest": "claude-opus-4-5",
+    "cursor/auto": "claude-opus-4-5",
+    "cursor/composer-latest": "claude-opus-4-5",
+    "default": "claude-opus-4-5",
     "gemini-1.5-flash": "gemini-2.5-flash",
     "gemini-2.0-flash": "gemini-2.5-flash",
     "gemini-2.0-flash-001": "gemini-2.5-flash",
@@ -104,9 +106,9 @@
     "moonshotai/k3.1-pro-highspeed": "k3.1-pro",
     "moonshotai/kimi-k3.1-pro": "k3.1-pro",
     "moonshotai/kimi-k3.1-pro-highspeed": "k3.1-pro",
+    "openai-codex/gpt-5.3-codex": "gpt-5.3-codex",
     "openai-codex/gpt-6-luna": "gpt-6-luna",
     "openai-codex/gpt-6.1-terra": "gpt-6.1-terra",
-    "openai-codex/gpt-6.2-astra": "gpt-6.2-astra",
     "openai-codex/gpt-6.2-sol": "gpt-6.2-sol",
     "openai-codex/gpt-6.3-astra": "gpt-6.3-astra"
   },

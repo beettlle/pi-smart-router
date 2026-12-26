@@ -42,6 +42,8 @@ export const INTENTIONAL_PATTERN_DEFAULT_IDS: readonly string[] = [
   'claude-3-7-haiku',
   'gpt-5-mini',
   'gpt-5.1-mini',
+  // SP-333: retired gpt-5 no longer aliases to a different model's scores.
+  'gpt-5',
   // SP-330 / #202: generation-aware GPT defaults intentionally have no
   // invented benchmark rows; prefix and Bedrock shapes remain ungrounded too.
   'gpt-5.4-nano',
@@ -161,7 +163,7 @@ describe('multi-fleet capability coverage (SP-208 / #124)', () => {
     // Copilot-exposed Claude → Anthropic fixture row (NOT OpenAI gpt-5.3-codex)
     expect(resolveBenchmarkModelId('github-copilot/claude-sonnet-4.5')).toBe('claude-sonnet-4-6');
     expect(resolveBenchmarkModelId('github-copilot/claude-3.5-sonnet')).toBe('claude-sonnet-4-6');
-    // Copilot-exposed GPT → OpenAI fixture row
+    // Copilot-exposed GPT → OpenAI fixture row; retired gpt-5 has no alias.
     expect(resolveBenchmarkModelId('github-copilot/gpt-5-codex')).toBe('gpt-5.3-codex');
     // Copilot-exposed Gemini → Gemini fixture row (NOT OpenAI gpt-5.3-codex)
     expect(resolveBenchmarkModelId('github-copilot/gemini-2.5-flash')).toBe('gemini-2.5-flash');
@@ -175,6 +177,7 @@ describe('multi-fleet capability coverage (SP-208 / #124)', () => {
       'github-copilot/o3',
       'github-copilot/o4-mini',
       'github-copilot/gpt-4o',
+      'github-copilot/gpt-5',
       'github-copilot/gemini-2.5-pro',
       'claude-3-7-haiku',
       'gemini-2.5-flash-tts',

@@ -478,20 +478,26 @@ const MODEL_PATTERN_RULES: readonly ModelPatternRule[] = [
   // is frontier. Placed after the flash/lite rules so gemini-4-flash and
   // gemini-4-lite stay economical.
   { pattern: /gemini[-_.]?(?:[4-9]|\d{2,})/i, defaults: FRONTIER_DEFAULTS },
+  // SP-332 / #203: cloud-hosted Gemma open-weight models are economical.
+  // LOCAL_PROVIDERS short-circuits first, so lmstudio/ollama stay zero-tier.
+  { pattern: /^gemma[-_.]/i, defaults: ECONOMICAL_DEFAULTS },
   // Peak-pricing vendor families (SP-244 / #165) — recognize Z.ai GLM and
   // DeepSeek ids explicitly instead of UNKNOWN_DEFAULTS so the peak/off-peak
   // adapters (SP-243) pair with sensible economical-tier capability defaults.
   { pattern: /^glm[-_.]?\d/i, defaults: ECONOMICAL_DEFAULTS },
   { pattern: /deepseek/i, defaults: ECONOMICAL_DEFAULTS },
-  // SP-331 / #204: MAI flash variants stay economical ahead of generation
-  // rules; Code 1.x is economical, while Code 2+ non-flash ids are frontier.
+  // SP-331 / #204: MAI flash and Code 1.x models are economical; Code 2+
+  // non-flash models are frontier. Keep flash ahead of the generation rule.
   {
-    pattern: /(?:^|\/)mai(?:[-_.][\w.]+)*[-_.]flash(?:$|[-_.])/i,
+    pattern: /(?:^|\/)mai(?:[-_.].*)?[-_.]flash(?:$|[-_.])/i,
     defaults: ECONOMICAL_DEFAULTS,
   },
-  { pattern: /(?:^|\/)mai[-_.]?code[-_.]?1(?:\.\d+)*(?:$|[-_.])/i, defaults: ECONOMICAL_DEFAULTS },
   {
-    pattern: /(?:^|\/)mai[-_.]?code[-_.]?(?:[2-9]|\d{2,})(?:\.\d+)*(?:$|[-_.])/i,
+    pattern: /(?:^|\/)mai[-_.]?code[-_.]?1(?:\.\d+)?(?:$|[-_.])/i,
+    defaults: ECONOMICAL_DEFAULTS,
+  },
+  {
+    pattern: /(?:^|\/)mai[-_.]?code[-_.]?(?:[2-9]|\d{2,})(?:\.\d+)?(?:$|[-_.])/i,
     defaults: FRONTIER_DEFAULTS,
   },
   // SP-314 / #195: Kimi K3 / K3.1 are frontier models; require a version or
