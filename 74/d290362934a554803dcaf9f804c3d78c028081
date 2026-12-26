@@ -1,0 +1,16 @@
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/STATUS.md
+  h_2a17159c706ba1 40,50,57-60
+tests/unit/pi-model-mapper-capability-scale.test.ts
+  h_2a17159c706ba1 317,323-327,330-339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "74d290362934a554803dcaf9f804c3d78c028081",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
