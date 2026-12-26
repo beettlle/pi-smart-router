@@ -1,0 +1,24 @@
+config/benchmark-profiles.json
+  h_2a17159c706ba1 106,120
+scripts/ingest-benchmark-profiles.ts
+  h_2a17159c706ba1 202-203
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/STATUS.md
+  h_2a17159c706ba1 3-4,37,39,41,52,60,64-65
+tests/unit/ingest-benchmark-profiles.test.ts
+  h_2a17159c706ba1 381-382
+tests/unit/pi-model-mapper-coverage.test.ts
+  h_2a17159c706ba1 49-50
+tests/unit/pi-model-mapper.test.ts
+  h_2a17159c706ba1 210-211,213,216-220,223-236,260,336,346-352,514,516,520-523
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f435b250efec44dbf9a3a9fcb65112790c7383f5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
