@@ -211,12 +211,12 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
   'github-copilot/claude-sonnet-4.5': 'claude-sonnet-4-6',
   'github-copilot/claude-sonnet-4': 'claude-sonnet-4-6',
   'github-copilot/claude-3.5-sonnet': 'claude-sonnet-4-6',
-  // SP-333 / #201: Copilot's dotted 5.x registry ids. Opus/Sonnet/Fable
-  // targets land in SP-334; Haiku remains on its existing grounded family row.
-  'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
-  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
+  // SP-333 / #201: Copilot dotted 5.x ids alias to existing same-family rows.
+  // Lookup does not follow chains, so targets must be current model_id rows.
+  // Fable 5.2 has no grounded row yet; keep that Copilot id ungrounded.
+  'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
+  'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
   'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
-  'github-copilot/claude-fable-5.2': 'claude-fable-5-2',
   // Copilot-exposed GPT → OpenAI row; retired gpt-5 is intentionally absent.
   'github-copilot/gpt-5-codex': 'gpt-5.3-codex',
   // Copilot-exposed Gemini → Gemini row (NOT OpenAI)
@@ -271,7 +271,7 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
  * family) as of the 2026-11-01 scrape, and repo policy forbids inventing
  * scores or cross-family collapse. Listed in artifact provenance so
  * operators can see the gap is deliberate, not a mapping bug.
- * - claude-fable-5-1: no Fable-family leaderboard row exists.
+ * - claude-fable-5-1 / claude-fable-5-2: no Fable-family leaderboard row exists.
  * - gemini-3.1-pro-preview(-customtools): no 3.1 scores; pinned
  *   pattern_default by tests/unit/pi-model-mapper-coverage.test.ts and the
  *   customtools/base parity rule.
@@ -288,6 +288,8 @@ export const DEFAULT_FLEET_BENCHMARK_ALIASES: Readonly<Record<string, string>> =
 export const DEFAULT_UNGROUNDED_FLEET_IDS: readonly string[] = [
   'claude-fable-5-1',
   'anthropic/claude-fable-5-1',
+  'claude-fable-5-2',
+  'github-copilot/claude-fable-5.2',
   'gemini-3.1-pro-preview',
   'gemini-3.1-pro-preview-customtools',
   'google/gemini-3.1-pro-preview',

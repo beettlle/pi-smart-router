@@ -370,10 +370,9 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
 
   it('ships Copilot dotted Claude and OpenAI Codex aliases without retired gpt-5 aliases', () => {
     const expectedAliases: Readonly<Record<string, string>> = {
-      'github-copilot/claude-opus-5.5': 'claude-opus-5-5',
-      'github-copilot/claude-sonnet-5.5': 'claude-sonnet-5-5',
+      'github-copilot/claude-opus-5.5': 'claude-opus-4-5',
+      'github-copilot/claude-sonnet-5.5': 'claude-sonnet-4-6',
       'github-copilot/claude-haiku-5.5': 'claude-haiku-4-5',
-      'github-copilot/claude-fable-5.2': 'claude-fable-5-2',
       'openai-codex/gpt-5.3-codex': 'gpt-5.3-codex',
       'openai-codex/gpt-6.3-astra': 'gpt-6.3-astra',
       'openai-codex/gpt-6.2-sol': 'gpt-6.2-sol',
@@ -383,6 +382,7 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
     const artifact = parseBenchmarkProfilesArtifact(
       JSON.parse(readFileSync(CHECKED_IN_PROFILES_PATH, 'utf8')),
     );
+    const groundedIds = new Set(artifact.models.map((model) => model.model_id));
 
     for (const [alias, target] of Object.entries(expectedAliases)) {
       expect(DEFAULT_FLEET_BENCHMARK_ALIASES[alias], alias).toBe(target);
@@ -391,6 +391,27 @@ describe('SP-333 Terminal-Bench 4 versioning, aliases, and source freeze (#201)'
     for (const retired of ['gpt-5', 'github-copilot/gpt-5']) {
       expect(DEFAULT_FLEET_BENCHMARK_ALIASES[retired], retired).toBeUndefined();
       expect(artifact.aliases?.[retired], retired).toBeUndefined();
+    }
+
+    // Lookup is direct (no alias-chain traversal). Only the explicit SP-334
+    // OpenAI Codex self-aliases may point at rows that do not exist yet.
+    const sp334SelfAliases = new Set([
+      'openai-codex/gpt-6.3-astra',
+      'openai-codex/gpt-6.2-sol',
+      'openai-codex/gpt-6.1-terra',
+      'openai-codex/gpt-6-luna',
+    ]);
+    for (const [alias, target] of Object.entries(artifact.aliases ?? {})) {
+      if (!sp334SelfAliases.has(alias)) {
+        expect(groundedIds.has(target), `${alias} -> ${target}`).toBe(true);
+      }
+    }
+
+    for (const id of ['claude-fable-5-2', 'github-copilot/claude-fable-5.2']) {
+      expect(DEFAULT_UNGROUNDED_FLEET_IDS, id).toContain(id);
+      expect(artifact.provenance.ungrounded_fleet_ids, id).toContain(id);
+      expect(DEFAULT_FLEET_BENCHMARK_ALIASES[id], id).toBeUndefined();
+      expect(artifact.aliases?.[id], id).toBeUndefined();
     }
   });
 

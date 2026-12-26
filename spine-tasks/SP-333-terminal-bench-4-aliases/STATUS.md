@@ -1,7 +1,7 @@
 # SP-333: terminal_bench_4 key, aliases, ungrounded ids — Status
 
 **Current Step:** 3
-**Status:** Complete
+**Status:** In Progress
 **Last Updated:** 2026-12-26
 **Review Level:** 2
 **Review Counter:** 1
@@ -30,13 +30,15 @@
 
 - [x] Update aliases
 - [x] Add mai-code ungrounded ids
+- [x] Apply contract-retry amendment: direct Copilot aliases to existing rows; keep Fable ungrounded
+- [x] Update checked-in artifact aliases and ungrounded ids
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ✅ Complete
+**Status:** 🔄 In Progress
 
-- [x] Run Contract testCommand
+- [ ] Re-run Contract testCommand after contract-retry amendment
 - [x] Update mapper test expectations from engine REVISE feedback
 - [x] Re-run Contract testCommand and coverage gate
 
@@ -56,10 +58,11 @@
 - REVISE follow-up: focused mapper tests passed (142 tests); both bare and Copilot-prefixed retired `gpt-5` ids are explicit pattern-default gaps, while Cursor aliases expect `claude-opus-4-5`.
 - REVISE follow-up Contract verification passed: `npm run lint && npm run typecheck && npx vitest run tests/unit/ingest-benchmark-profiles.test.ts && npm run routing:verify-benchmark-profiles`.
 - REVISE follow-up `npm run coverage:check` passed: 2,748 tests across 158 files; 92.14% line coverage.
+- Contract-retry amendment: Copilot Opus/Sonnet 5.5 aliases now point directly to existing `claude-opus-4-5` / `claude-sonnet-4-6` rows; Fable 5.2 ids are explicitly ungrounded. Direct-target audit found no missing alias rows except the four permitted SP-334 OpenAI Codex self-aliases and no alias/ungrounded overlap. Targeted ingest tests passed (53 tests).
 
 ---
 
 ## Completion Criteria
 
 - [x] Versioned terminal_bench_4 key landed; aliases and ungrounded ids updated
-- [x] Contract green
+- [ ] Contract green
