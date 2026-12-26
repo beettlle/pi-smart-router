@@ -1,0 +1,20 @@
+config/benchmark-profiles.json
+  h_2a17159c706ba1 28-29,42-44,83-84,87,106-111
+scripts/ingest-benchmark-profiles.ts
+  h_2a17159c706ba1 217-221,259-271,291-292,317-320,974-978,988
+spine-tasks/SP-333-terminal-bench-4-aliases/STATUS.md
+  h_2a17159c706ba1 3,29,31-32,37,51
+tests/unit/ingest-benchmark-profiles.test.ts
+  h_2a17159c706ba1 343-400,549-550,566-567,574
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6de44bc632e7b973695b82fe8fb13b862e94df09",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
