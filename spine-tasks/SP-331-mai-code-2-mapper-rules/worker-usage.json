@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"recordType": "worker-usage",
+	"source": "pi-json-stdout",
+	"endedAt": "2026-12-26T05:46:19.662Z",
+	"tokensIn": 137507,
+	"tokensOut": 1239,
+	"estimatedUsd": 0.0907306
+}
