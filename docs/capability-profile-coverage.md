@@ -82,6 +82,29 @@ Silently collapsing a Copilot-Claude or Copilot-Gemini onto the OpenAI codex row
 
 Aliases for `github-copilot/o3`, `github-copilot/o4-mini`, `github-copilot/gpt-4o`, and `github-copilot/gemini-2.5-pro` are **deliberately omitted** — see [Intentional gaps](#intentional-gaps). Aliasing them onto a mismatched row would be the very silent collapse this section forbids.
 
+## v1.6.0 new-model fleet (#201–#204)
+
+These rows supplement the fixed fixture metrics above; they do not change the primary or multi-fleet denominators. Every `benchmark` claim below has a direct `models[]` row or an alias to one in the checked-in artifact. The new rows use Terminal-Bench 4 and the version-frozen LiveBench Coding 2026-12-16 source (#201 / SP-334).
+
+| Grounded fleet model ID | Shipped aliases | Tier | `capability_source` / resolution |
+|-------------------------|-----------------|------|----------------------------------|
+| `gpt-6.3-astra` | `openai-codex/gpt-6.3-astra` | frontier | `benchmark`; direct row / alias |
+| `gpt-6.2-sol` | `openai-codex/gpt-6.2-sol`, `github-copilot/gpt-6.2-sol` | frontier | `benchmark`; direct row / aliases |
+| `gpt-6.1-terra` | `openai-codex/gpt-6.1-terra` | economical | `benchmark`; direct row / alias |
+| `gpt-6-luna` | `openai-codex/gpt-6-luna`, `gpt-6-luna-healthcare`, `openai-codex/gpt-6-luna-healthcare` | economical | `benchmark`; direct row / aliases |
+| `gemini-4-carbon` | `github-copilot/gemini-4-carbon`, `google/gemini-4-carbon`, `google-ai-ultra/gemini-4-carbon` | frontier | `benchmark`; direct row / aliases |
+| `gemini-4-neon` | `github-copilot/gemini-4-neon`, `google/gemini-4-neon`, `google-ai-ultra/gemini-4-neon` | frontier | `benchmark`; direct row / aliases |
+| `gemini-4-hydrogen` | `github-copilot/gemini-4-hydrogen`, `google/gemini-4-hydrogen`, `google-ai-ultra/gemini-4-hydrogen` | frontier | `benchmark`; direct row / aliases; grounding ranks Hydrogen below Neon and Carbon |
+
+The following v1.6.0 mapper behaviors intentionally remain `pattern_default`; no benchmark grounding is claimed:
+
+| Fleet model ID or family | Tier | Reason |
+|--------------------------|------|--------|
+| `gpt-5.6-terra`, `gpt-5.6-luna` | economical | Generation/suffix mapper rule (#202); no artifact rows |
+| `mai-code-2`, `github-copilot/mai-code-2` | frontier | MAI Code 2+ mapper rule (#204); both ids remain in `provenance.ungrounded_fleet_ids` |
+| `mai-code-2-flash`, `github-copilot/mai-code-2-flash`, `mai-code-1.x` | economical | MAI Flash / Code 1.x mapper rules (#204); Code 2 Flash ids remain ungrounded |
+| Cloud `gemma-*` | economical | Cloud Gemma mapper rule (#203); local LM Studio/Ollama providers still short-circuit to zero-tier |
+
 ## Intentional gaps
 
 These IDs stay on `pattern_default` on purpose. Do **not** invent leaderboard scores or alias them onto a mismatched family row.
@@ -93,7 +116,7 @@ These IDs stay on `pattern_default` on purpose. Do **not** invent leaderboard sc
 | `gemini-2.5-pro`, `gemini-*-pro`, `github-copilot/gemini-2.5-pro` | Catalog currently ships Flash, not Pro | Avoid aliasing Pro → Flash (would understate capability); extend ingest when Pro scores are available |
 | `gemini-flash-latest`, `gemini-flash-lite-latest` | Rolling “latest” ids now track a post-2.5 flash generation; no grounded row exists post-ingest (SP-254) | Keep `pattern_default`; re-alias only when ingest grounds the current generation — never pin rolling ids to stale `gemini-2.5-flash` scores |
 | `gemini-3.1-pro-preview` | Preview id for an ungrounded Gemini 3.x pro generation (SP-254) | Keep `pattern_default` (frontier pattern); add alias only onto an existing grounded Gemini pro row after ingest |
-| `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` (and `google/…`) | No public Gemini 4 coding leaderboard row yet (SP-310 / SP-318 / #200) | Frontier via Gemini 4+ pattern; listed in `provenance.ungrounded_fleet_ids` |
+| `gemini-4-argon` (and `google/gemini-4-argon`) | No public Gemini 4 Argon coding leaderboard row (SP-310 / SP-318 / #200) | Frontier via Gemini 4+ pattern; listed in `provenance.ungrounded_fleet_ids`. Carbon, Neon, and Hydrogen are now grounded in the v1.6.0 table above |
 | `k3`, `k3-256k`, `kimi-k3` | Incomplete public capability vector for base K3 (SP-316 / #197) | Frontier via K3 pattern (SP-314); `k3.1-pro` is grounded when Terminal-Bench / SWE-Marathon rows exist |
 | `k3.1-pro` (+ aliases / highspeed) | Grounded when ingest has Terminal-Bench (+ optional SWE-Marathon) scores | `capability_source=benchmark` via direct row or alias; see artifact `aliases` |
 | `gemini-2.5-flash-tts`, `gemini-*-native-audio` | Non-coding media variants have no coding leaderboard | Keep pattern default; a TTS/audio model is not a routing target for code/tool turns |

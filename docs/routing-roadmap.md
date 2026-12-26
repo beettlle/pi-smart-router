@@ -1,12 +1,23 @@
 # Routing Quality Roadmap
 
-**Last updated:** 2026-11-15 (synced with **v1.4.0** new-model coverage train)  
+**Last updated:** 2026-12-26 (synced with **v1.6.0** new-model coverage train)
 **Purpose:** Prioritized implementation backlog for pre-generation routing quality (task success per dollar), ordered by impact.  
 **Audience:** Implementers and spine task authors.  
 **Companion docs:** [PRD](PRD.md) (pipeline contract), [deep-research](deep-research.md) (architecture survey), [constitution](constitution.md) (non-negotiables), [research/README.md](research/README.md) (provenance index).  
 **Provenance:** [research/routing-quality-2026-07.json](research/routing-quality-2026-07.json) (parallel deep-research, run `trun_7b47ebd495b54ca1947d8f81226bce7c`, 2026-07-07); [gemini-research.md](gemini-research.md) (second-source report, 2026-07).
 
 **v1.4.0 landed (new-model theme):** [#195](https://github.com/beettlle/pi-smart-router/issues/195) / [#196](https://github.com/beettlle/pi-smart-router/issues/196) / [#197](https://github.com/beettlle/pi-smart-router/issues/197) (Kimi K3 / K3.1 Pro mapping + grounding), [#199](https://github.com/beettlle/pi-smart-router/issues/199) (live refresh preserves curated Claude/Gemini rows), [#200](https://github.com/beettlle/pi-smart-router/issues/200) (Gemini 4 carbon/hydrogen coverage). See [capability-profile-coverage.md](capability-profile-coverage.md).
+
+**v1.6.0 landed (new-model theme):**
+
+| Issue | Landed behavior |
+|-------|-----------------|
+| [#201](https://github.com/beettlle/pi-smart-router/issues/201) | Terminal-Bench 4 / LiveBench Coding rows ground GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna, and Gemini 4 Carbon/Neon/Hydrogen, plus the other shipped catalog rows. MAI Code 2 and MAI Code 2 Flash remain ungrounded because no public scores were found. |
+| [#202](https://github.com/beettlle/pi-smart-router/issues/202) | GPT-6 Astra/Sol map frontier; GPT-6 Terra/Luna and GPT-5.6 Terra/Luna map economical. |
+| [#203](https://github.com/beettlle/pi-smart-router/issues/203) | Gemini 4 Hydrogen stays frontier and is ranked below Neon/Carbon by benchmark grounding; cloud `gemma-*` ids map economical while local Gemma stays zero-tier. |
+| [#204](https://github.com/beettlle/pi-smart-router/issues/204) | MAI Code 2+ non-Flash ids map frontier; MAI Flash and Code 1.x ids map economical. |
+
+See [capability-profile-coverage.md](capability-profile-coverage.md#v160-new-model-fleet-201204) for the shipped rows, aliases, and ungrounded MAI ids.
 
 This document is the **authoritative actionable backlog**. Research sources inform it; they are not substitutes for it.
 

@@ -1,6 +1,6 @@
 # SP-335: operator docs for v1.6.0 new-model fleet — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** In Progress
 **Last Updated:** 2026-12-26
 **Review Level:** 0
@@ -18,14 +18,14 @@
 ---
 
 ### Step 1: Docs
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Update README, capability-profile-coverage, routing-roadmap
+- [x] Update README, capability-profile-coverage, routing-roadmap
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] rg for shipped ids and v1.6.0
 - [ ] Run Contract testCommand
