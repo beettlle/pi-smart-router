@@ -1,0 +1,24 @@
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/PROMPT.md
+  s_cc31a7601ec3c6::t_6af02320d98e30 57
+  s_cc31a7601ec3c6::t_11ed770f3ae22d 90
+  s_cc31a7601ec3c6::t_ab4dba068b2d1b 104-108
+spine-tasks/SP-334-nov-dec-2026-benchmark-rows/STATUS.md
+  s_cc31a7601ec3c6::t_2f868b582cea9d 41
+  s_cc31a7601ec3c6::t_d5d2c1f2f0fd49 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f577786d185c7c13024bedb08f1cfc06b121d445",
+  "prompts": {},
+  "sessions": {
+    "s_cc31a7601ec3c6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-80dc848a-9785-4fb6-bb96-9673cdc7aede",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
