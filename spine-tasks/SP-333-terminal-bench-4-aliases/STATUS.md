@@ -2,10 +2,10 @@
 
 **Current Step:** 3
 **Status:** Complete
-**Last Updated:** 2026-12-25
+**Last Updated:** 2026-12-26
 **Review Level:** 2
-**Review Counter:** 0
-**Iteration:** 0
+**Review Counter:** 1
+**Iteration:** 1
 **Size:** M
 
 ---
@@ -37,6 +37,8 @@
 **Status:** ✅ Complete
 
 - [x] Run Contract testCommand
+- [x] Update mapper test expectations from engine REVISE feedback
+- [x] Re-run Contract testCommand and coverage gate
 
 ---
 
@@ -48,7 +50,12 @@
 - Step 1 targeted verification: `npx vitest run tests/unit/ingest-benchmark-profiles.test.ts --silent` — 50 tests passed. TB4 provenance uses the Vals AI source from #201 and records the SWE-bench Verified freeze in `provenance.ingest_notes`.
 - Step 2 targeted verification: `npx vitest run tests/unit/ingest-benchmark-profiles.test.ts --silent` — 53 tests passed. Removed retired `gpt-5` aliases; opaque fleet placeholders use the existing `claude-opus-4-5` row; SP-334 successor aliases are explicit; bare and Copilot-prefixed MAI Code 2 ids are ungrounded.
 - Step 3 Contract verification passed: `npm run lint && npm run typecheck && npx vitest run tests/unit/ingest-benchmark-profiles.test.ts && npm run routing:verify-benchmark-profiles`.
-- Additional `npm run coverage:check`: 2,742 tests passed across 156 files; six assertions in two out-of-scope mapper test files still hard-code the retired aliases changed by this packet. Those files are not in SP-333 File Scope; the required ingest Contract is green.
+- Additional `npm run coverage:check`: 2,742 tests passed across 156 files; six assertions in two mapper test files still hard-code the retired aliases changed by this packet.
+- Engine REVISE feedback (`.reviews/3-20261226T051513.md`) explicitly directs updates to `tests/unit/pi-model-mapper.test.ts` and `tests/unit/pi-model-mapper-coverage.test.ts`; this review-directed test-only scope expansion is documented here per worker File Scope discipline. No mapper implementation files will change.
+- GitNexus impact for `PRIMARY_DOGFOOD_FLEET_IDS`, `MULTI_FLEET_DOGFOOD_IDS`, and `resolveBenchmarkModelId` is UNKNOWN; text search confirms the affected test assertions and cursor alias comments.
+- REVISE follow-up: focused mapper tests passed (142 tests); both bare and Copilot-prefixed retired `gpt-5` ids are explicit pattern-default gaps, while Cursor aliases expect `claude-opus-4-5`.
+- REVISE follow-up Contract verification passed: `npm run lint && npm run typecheck && npx vitest run tests/unit/ingest-benchmark-profiles.test.ts && npm run routing:verify-benchmark-profiles`.
+- REVISE follow-up `npm run coverage:check` passed: 2,748 tests across 158 files; 92.14% line coverage.
 
 ---
 

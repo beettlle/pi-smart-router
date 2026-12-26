@@ -633,7 +633,7 @@ describe('mapPiModelToProfile', () => {
       );
 
       expect(profile.tier).toBe('frontier-cloud');
-      // Alias → gpt-5.3-codex (not pattern 0.9/0.95)
+      // SP-333: opaque Cursor alias → existing claude-opus-4-5 row.
       expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 4);
       expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 4);
       expect(profile.capability_source).toBe('benchmark');
@@ -939,16 +939,14 @@ describe('mapPiModelToProfile', () => {
       setBenchmarkProfilesPathForTests(DEFAULT_BENCHMARK_PROFILES_PATH);
       const expected = expectedBenchmarkCaps('cursor/auto', CURSOR_AUTO_CAPS);
 
-      // Real dogfood Cursor fleet id — resolves to the gpt-5.3-codex row.
-      // SP-312: that row is the cohort best of its pattern family, so the
-      // fairness rescale anchors it exactly at the family default; what marks
-      // the id as grounded is capability_source, not a raw-score delta.
+      // Real dogfood Cursor fleet id — SP-333 keeps this opaque alias on the
+      // existing claude-opus-4-5 row after retiring its gpt-5.3-codex target.
       const profile = mapPiModelToProfile(
         makeInput({ provider: 'cursor', id: 'cursor/auto' }),
       );
 
       expect(profile.capability_source).toBe('benchmark');
-      expect(resolveBenchmarkModelId('cursor/auto')).toBe('gpt-5.3-codex');
+      expect(resolveBenchmarkModelId('cursor/auto')).toBe('claude-opus-4-5');
       expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 4);
       expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 4);
       expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 4);
@@ -1145,7 +1143,7 @@ describe('fleet benchmark aliases (SP-174)', () => {
     setBenchmarkProfilesPathForTests(DEFAULT_BENCHMARK_PROFILES_PATH);
 
     expect(resolveBenchmarkModelId('claude-opus-4')).toBe('claude-opus-4-5');
-    expect(resolveBenchmarkModelId('cursor/auto')).toBe('gpt-5.3-codex');
+    expect(resolveBenchmarkModelId('cursor/auto')).toBe('claude-opus-4-5');
     expect(resolveBenchmarkModelId('gemini-2.5-flash-preview')).toBe('gemini-2.5-flash');
     expect(resolveBenchmarkModelId('claude-opus-4-5')).toBe('claude-opus-4-5');
   });
@@ -1164,7 +1162,7 @@ describe('ingested fleet floors smoke (SP-180)', () => {
     setBenchmarkProfilesPathForTests(DEFAULT_BENCHMARK_PROFILES_PATH);
     const expected = expectedBenchmarkCaps('cursor/auto', CURSOR_AUTO_CAPS);
 
-    // cursor/auto aliases → gpt-5.3-codex row in config/benchmark-profiles.json
+    // cursor/auto aliases → claude-opus-4-5 row in config/benchmark-profiles.json
     const profile = mapPiModelToProfile(
       makeInput({ provider: 'cursor', id: 'cursor/auto' }),
     );
@@ -1176,6 +1174,6 @@ describe('ingested fleet floors smoke (SP-180)', () => {
     expect(profile.capabilities.tool_use).toBeCloseTo(expected.tool_use, 4);
     expect(profile.capabilities.reasoning).toBeCloseTo(expected.reasoning, 4);
     expect(profile.capabilities.code_gen).toBeCloseTo(expected.code_gen, 4);
-    expect(resolveBenchmarkModelId('cursor/auto')).toBe('gpt-5.3-codex');
+    expect(resolveBenchmarkModelId('cursor/auto')).toBe('claude-opus-4-5');
   });
 });
